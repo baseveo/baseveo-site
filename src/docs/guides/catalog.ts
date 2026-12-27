@@ -1,6 +1,10 @@
 /** Guide paths and reading order. Section names and examples come from the READMEs. */
 export const guides = [
   { path: 'guides/getting-started', title: 'Getting started', summary: 'Start a local project, create your first table and query it from a TypeScript app.' },
+  { path: 'guides/authentication', title: 'Authentication', summary: 'Sign people in with a password, an email or Google, and ask for a second factor.' },
+  { path: 'guides/row-level-security', title: 'Row level security', summary: 'Choose who reads and writes each row: owners, members and administrators.' },
+  { path: 'guides/files', title: 'Files', summary: 'Upload from the browser, keep files private, share them for a while or publish them.' },
+  { path: 'guides/realtime', title: 'Realtime', summary: 'Follow the rows that change, show who is there and open private channels.' },
   { path: 'guides/nextjs', title: 'Next.js', summary: 'Render the rows of the signed-in user with the App Router and Server Actions.' },
   { path: 'guides/nuxt', title: 'Nuxt', summary: 'Render the rows of the signed-in user with Nitro routes and useFetch.' },
   { path: 'guides/sveltekit', title: 'SvelteKit', summary: 'Render the rows of the signed-in user with load and form actions.' },
@@ -22,8 +26,10 @@ export const guides = [
 
 /** The guides about running a server, listed on their own index. */
 export const selfHostingGuides = guides.filter(guide => guide.path.startsWith('self-hosting/'));
+/** The guides about one feature, for every application. */
+export const featureGuides = guides.filter(guide => ['guides/authentication', 'guides/row-level-security', 'guides/files', 'guides/realtime'].includes(guide.path));
 /** The guides about building an application on its own framework. */
-export const frameworkGuides = guides.filter(guide => guide.path.startsWith('guides/') && !['guides/getting-started', 'guides/edge-functions'].includes(guide.path));
+export const frameworkGuides = guides.filter(guide => guide.path.startsWith('guides/') && !['guides/getting-started', 'guides/edge-functions'].includes(guide.path) && !featureGuides.includes(guide));
 
 /** Locate a guide independently of the Starlight collection. */
 export function guideFor(id: string) {

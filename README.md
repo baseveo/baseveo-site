@@ -15,6 +15,8 @@ The guides of the frameworks are tested with the code they show. `node scripts/g
 
 The guide of edge functions is tested the same way, with `node scripts/check-edge-functions.mjs`: its first lines say how.
 
+So are the guides of authentication, row level security, files and realtime, together in one application, with `node scripts/check-feature-guides.mjs`: three people use their code in a browser. Emails and the way to Google need a stack with these settings, as its first lines say.
+
 Each level-two heading becomes a chapter. Keep command sequences with their prerequisites. Update example labels in `src/docs/guides/generate.ts` when changing the number or order of examples in a side panel. Check incoming links and old bookmarks before renaming a heading.
 
 ### API references

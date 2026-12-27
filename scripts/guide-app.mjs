@@ -1,7 +1,7 @@
 // Writes the files of a framework guide into an application, so that a guide is tested with the
 // code it shows. Usage, in a new application created with the guide's own commands:
 //   node scripts/guide-app.mjs nextjs ../my-app
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -17,6 +17,16 @@ export function guideFiles(markdown) {
   return files;
 }
 
+/** A migration of the guide, `<date>_name.sql`, dated after those that the project has. */
+function datedPath(path, folder) {
+  if (!path.includes('<date>')) return path;
+  const migrations = join(folder, dirname(path));
+  const last = existsSync(migrations) ? readdirSync(migrations).filter(name => name.endsWith('.sql')).sort().at(-1) : undefined;
+  const now = new Date().toISOString().replace(/\D/g, '').slice(0, 14);
+  const next = last ? String(BigInt(last.slice(0, 14)) + 1n) : now;
+  return path.replace('<date>', next > now ? next : now);
+}
+
 /** Writes them, except the settings, which hold the keys of a project. */
 export function writeGuideApp(name, folder) {
   const markdown = readFileSync(new URL(name + '/README.md', guides), 'utf8');
@@ -29,8 +39,9 @@ export function writeGuideApp(name, folder) {
       writeFileSync(file, JSON.stringify(manifest, null, 2) + '\n');
       continue;
     }
-    mkdirSync(dirname(join(folder, path)), { recursive: true });
-    writeFileSync(join(folder, path), content);
+    const file = join(folder, datedPath(path, folder));
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, content);
   }
 }
 
