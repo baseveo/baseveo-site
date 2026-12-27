@@ -5,7 +5,15 @@ prev: false
 next: false
 ---
 
-The `/admin` and `/invite` routes serve Studio and server code. They only accept the `service_role` role, read from the `X-Baseveo-Role` header set by the gateway: 401 `missing_identity` without this header, 403 `forbidden` for `anon` or a signed-in user. The list goes from newest to oldest; `email` filters on part of the address, case-insensitively; `anonymous=true` keeps only anonymous users, `false` only the others; `per_page` is at most 1000. Creating a user applies the same rules as sign-up. Deleting a user deletes their sessions: their refresh tokens stop working, but their access tokens stay valid until they expire.
+The `/admin` and `/invite` routes serve Studio and server code. They only accept the `service_role` role, read from the `X-Baseveo-Role` header set by the gateway: 401 `missing_identity` without this header, 403 `forbidden` for `anon` or a signed-in user. `per_page` is at most 1000. A user of these routes also has `identities`, their accounts at OAuth providers, oldest first: `[{"provider", "created_at", "last_sign_in_at"}]`, never who they are there. Creating a user applies the same rules as sign-up. Deleting a user deletes their sessions: their refresh tokens stop working, but their access tokens stay valid until they expire.
+
+The list of users takes these parameters, all optional; `total` counts the users that pass every filter:
+
+- `email` keeps the addresses that contain this text, case-insensitively;
+- `anonymous`: `true` keeps only anonymous users, `false` only the others;
+- `banned`: `true` keeps the users banned at this moment, `false` the others, including those whose ban has ended;
+- `provider`: the name of a configured OAuth provider keeps the users with an identity there; `email` keeps those without any identity who have a password or a confirmed address. Any other name answers `unsupported_provider`;
+- `sort`: `created_at` (default), `last_sign_in_at` or `email`, with `order`: `desc` (default) or `asc`, which is its exact reverse. Equal users are ordered by `id`. A user who never signed in counts as the earliest to have done so, and one without an address comes after the last address.
 
 Access tokens are checked by signature alone, without a database lookup, so signing out, banning a user or deleting them ends their sessions but not the access tokens already issued: those stay valid until they expire, 15 minutes by default (`ACCESS_TOKEN_LIFETIME`). Shorten that lifetime when a ban or sign-out must take effect sooner.
 

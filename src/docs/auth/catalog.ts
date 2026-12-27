@@ -23,19 +23,19 @@ export const groups: { title: string; entries: Operation[] }[] = [
         route: 'POST /signup', slug: 'sign-up', title: 'Sign up',
         summary: 'Create an account with an email address and password. If confirmation is required, verify the email before starting a session.',
         topic: 'emails', sample: 'signUp', body: { email, password, data },
-        errors: ['invalid_email', 'weak_password', 'email_taken', 'signup_disabled', 'invalid_redirect'],
+        errors: ['invalid_email', 'weak_password', 'email_taken', 'signup_disabled', 'invalid_redirect', 'captcha_unavailable'],
       },
       {
         route: 'POST /token?grant_type=password', slug: 'sign-in', title: 'Sign in with a password',
         summary: 'Exchange an email address and password for a session.',
         topic: 'sessions', sample: 'signInWithPassword', body: { email, password },
-        errors: ['invalid_grant', 'email_not_confirmed', 'user_banned', 'rate_limited'],
+        errors: ['invalid_grant', 'email_not_confirmed', 'user_banned', 'rate_limited', 'captcha_unavailable'],
       },
       {
         route: 'POST /anonymous', slug: 'sign-in-anonymously', title: 'Sign in anonymously',
         summary: 'Start a session without an email address. The user can later add an email and keep the same ID.',
         topic: 'anonymous-sign-in', sample: 'signInAnonymously', body: { data: { cart: 3 } },
-        errors: ['anonymous_sign_in_disabled'],
+        errors: ['anonymous_sign_in_disabled', 'captcha_unavailable'],
       },
       {
         route: 'POST /token?grant_type=refresh_token', slug: 'refresh-session', title: 'Refresh a session',
@@ -55,7 +55,7 @@ export const groups: { title: string; entries: Operation[] }[] = [
       {
         route: 'POST /otp', slug: 'send-otp', title: 'Send a magic link',
         summary: 'Email a sign-in link and a one-time code. Set create_user to false to limit sign-in to existing accounts.',
-        topic: 'emails', sample: 'signInWithOtp', body: { email }, errors: ['email_disabled', 'invalid_redirect'],
+        topic: 'emails', sample: 'signInWithOtp', body: { email }, errors: ['email_disabled', 'invalid_redirect', 'captcha_unavailable'],
       },
       {
         route: 'POST /verify', slug: 'verify-email', title: 'Verify a link or code',
@@ -66,13 +66,13 @@ export const groups: { title: string; entries: Operation[] }[] = [
       {
         route: 'POST /resend', slug: 'resend', title: 'Resend confirmation',
         summary: 'Send another sign-up confirmation email.', topic: 'emails', sample: 'resend', body: { email },
-        errors: ['email_disabled', 'invalid_redirect'],
+        errors: ['email_disabled', 'invalid_redirect', 'captcha_unavailable'],
       },
       {
         route: 'POST /recover', slug: 'recover', title: 'Reset a password',
         summary: 'Request a recovery email. Verify the link or code, then update the password in the resulting session.',
         topic: 'emails', sample: 'resetPasswordForEmail', body: { email, redirect_to: 'https://app.example/reset' },
-        errors: ['email_disabled', 'invalid_redirect'],
+        errors: ['email_disabled', 'invalid_redirect', 'captcha_unavailable'],
       },
     ],
   },
@@ -165,7 +165,7 @@ export const groups: { title: string; entries: Operation[] }[] = [
     entries: [
       {
         route: 'GET /admin/users', slug: 'list-users', title: 'List users',
-        summary: 'Browse accounts from newest to oldest. Filter by email or anonymous status.', topic: 'administration', sample: 'admin.listUsers',
+        summary: 'Browse accounts, newest first unless you sort them. Filter by email, provider, ban or anonymous status.', topic: 'administration', sample: 'admin.listUsers',
       },
       {
         route: 'POST /admin/users', slug: 'create-user', title: 'Create a user',
@@ -226,6 +226,9 @@ export const topics = {
   profile: 'Profile',
   'second-factor': 'Second factor',
   'anonymous-sign-in': 'Anonymous sign-in',
+  captcha: 'CAPTCHA',
+  revocation: 'Revocation',
+  'audit-log': 'Audit log',
   'metadata-in-policies': 'Metadata in policies',
   errors: 'Errors',
   emails: 'Emails',

@@ -12,4 +12,6 @@ The service deletes the rows it no longer needs at startup, then every hour:
 - sessions revoked more than 24 hours ago, and sessions whose refresh tokens have all been deleted. Those of server-rendered applications have no refresh token: they are deleted 24 hours after their end, `SSR_SESSION_LIFETIME`;
 - accounts that never confirmed their address nor signed in, only when `UNCONFIRMED_USER_RETENTION` is set (for example `168h`, 7 days): created more than that long ago and without a link still valid, so that an address used for a sign-up its owner never confirmed, or for an invitation never accepted, becomes free again. By default the service keeps them, since deleting accounts is the operator's choice; `GET /admin/users` lists them. Anonymous and soft-deleted users stay. An account that a table of the application references without `ON DELETE CASCADE` is kept, with a warning in the logs.
 
+It also purges the audit log, see [Audit log](../audit-log/).
+
 Each run logs how many rows it deleted. A failed run is logged and tried again an hour later.
