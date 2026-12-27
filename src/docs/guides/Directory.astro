@@ -1,6 +1,6 @@
 ---
 import { references } from '../reference/catalog';
-import { frameworkGuides, guides, selfHostingGuides } from './catalog';
+import { featureGuides, frameworkGuides, guides, selfHostingGuides } from './catalog';
 
 const home = Astro.locals.starlightRoute.entry.id === 'docs';
 const featured = home ? [guides[0], selfHostingGuides[0]] : selfHostingGuides;
@@ -10,6 +10,7 @@ const groups = home ? [
     ['Manage a local project', 'reference/cli'],
     ['Read and write rows', 'reference/js-sdk/tables'],
     ['Generate TypeScript types', 'reference/cli/gen-types'],
+    ...featureGuides.map(guide => [guide.title, guide.path]),
     ['Write edge functions', 'guides/edge-functions'],
   ] },
   { title: 'Connect a framework', pages: frameworkGuides.map(guide => [guide.title, guide.path]) },
