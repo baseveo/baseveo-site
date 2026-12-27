@@ -12,4 +12,5 @@ Optional lines of `baseveo/.env`, which the local stack passes on:
 
 - `SSR_APPLICATION_KEYS`: other applications, as `name:key` separated by commas, each key at least 32 bytes long;
 - `SITE_URL` and `ADDITIONAL_REDIRECT_URLS`: the application's address and the others allowed, for the links of `generateLink`;
-- `SSR_SESSION_INACTIVITY` and `SSR_SESSION_LIFETIME`: how long a session lasts, 7 days without a request and 30 days in any case by default.
+- `SSR_SESSION_INACTIVITY` and `SSR_SESSION_LIFETIME`: how long a session lasts, 7 days without a request and 30 days in any case by default;
+- `AUDIT_RETENTION`: how long auth keeps an event of its audit log, `4320h` (180 days) by default.

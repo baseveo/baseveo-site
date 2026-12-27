@@ -26,6 +26,7 @@ export const sdk: Reference = {
       lesson('oauth', 'OAuth', 'OAuth', 'Redirect to a provider and exchange the returned code for a session.', ['authentication', 'auth/authorize']),
       lesson('second-factor-totp', 'Second factor and recovery', 'Second factor (TOTP)', 'Enroll a device, verify a code and prepare recovery codes.', ['authentication', 'auth/second-factor']),
       lesson('anonymous-sign-in', 'Anonymous sign-in', 'Anonymous sign-in', 'Start a session before asking for an email address.', ['authentication', 'auth/sign-up']),
+      lesson('captcha', 'Send a CAPTCHA token', 'CAPTCHA', 'Show the provider’s widget and send its token with sign-ups and sign-ins.', ['authentication', 'auth/captcha']),
       lesson('administration', 'Manage users', 'Administration', 'Manage accounts from a trusted server.', ['authentication', 'auth/']),
     ] },
     { title: 'Postgres', entries: [
@@ -85,6 +86,7 @@ export const cli: Reference = {
     installing: 'Installing', 'starting-a-project': 'Starting a project', commands: 'Commands', profiles: 'Profiles', 'edge-functions': 'Edge functions', 'deploy-edge-functions-to-a-server': 'Deploy edge functions to a server', 'manage-deployed-functions': 'Manage deployed functions', 'deploy-from-git': 'Deploy from Git',
     'seed-file-and-dump': 'Seed file and dump', 'types-for-the-sdk': 'Types for the SDK',
     'server-rendered-applications': 'Server-rendered applications',
+    captcha: 'CAPTCHA',
     production: 'Production', 'service-images': 'Service images',
   },
 };

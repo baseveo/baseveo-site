@@ -46,4 +46,8 @@ next: false
 | `UNCONFIRMED_USER_RETENTION` | `0`: kept | How long an account that never confirmed its address nor signed in is kept, see [Cleanup](../cleanup/); at least `24h`, for example `168h` |
 | `SECURE_EMAIL_CHANGE_ENABLED` | `true` | Both the current and the new address confirm an email change; `false` lets the new address confirm it alone, with a notice to the current one. See [Profile](../profile/) |
 | `PASSWORD_MIN_LENGTH` | `15` | Fewest characters a password may have, from 8 to 64. Below 15, NIST SP 800-63B expects a second factor; `GET /settings` returns the value so that sign-up forms can show it |
+| `CAPTCHA_PROVIDER` | empty: no CAPTCHA | `turnstile` or `hcaptcha`, see [CAPTCHA](../captcha/) |
+| `CAPTCHA_SECRET` | required with a provider | The provider's secret key, not the site key that the page shows |
+| `CAPTCHA_TIMEOUT` | `5s` | Longest wait for the provider's verdict |
+| `AUDIT_RETENTION` | `4320h`: 180 days | How long the audit log keeps an event, at least `720h`; `0` keeps them all. See [Audit log](../audit-log/) |
 | `PORT` | `8001` | Listening port |
