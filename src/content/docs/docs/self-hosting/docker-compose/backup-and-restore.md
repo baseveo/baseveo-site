@@ -10,15 +10,34 @@ tableOfContents: false
 
 Use Linux with Bash, jq, flock, cmp and sha256sum. Run both scripts from the same directory with the same Docker context, exported `COMPOSE_FILE` and active profiles as the stack. Without that export they use `compose/docker-compose.yml`. Compose resolves the project (including `COMPOSE_PROJECT_NAME` in `compose/.env` or the shell) and any volume name overrides. Keep the configuration fixed and run one operation at a time.
 
-Postgres must be running. For local Storage, both services must have containers with distinct Compose-managed local volumes at `/var/lib/postgresql` and `/data`. Missing volumes, bind mounts, remote drivers and mismatched mounts stop the operation before Storage is stopped. These scripts cannot back up S3 or R2: any Storage setting other than `STORAGE_PATH` that starts with `STORAGE_`, `S3_`, `AWS_` or `R2_` stops them. If a Compose profile explicitly disables Storage, no Storage container or `storage.objects` table may remain. The database-only backup then contains a checksummed `storage.disabled` marker instead of `storage.tar`. Restore with the same Storage mode.
+Postgres must be running. For local Storage, both services must have containers with distinct Compose-managed local volumes at `/var/lib/postgresql` and `/data`. Missing volumes, bind mounts, remote drivers and mismatched mounts stop the operation before Storage is stopped. A Storage container created before a change of `STORAGE_BACKEND` or of the bucket stops them too, as does any setting unknown to Storage that starts with `STORAGE_`, `S3_`, `AWS_` or `R2_`. If a Compose profile explicitly disables Storage, no Storage container or `storage.objects` table may remain. The database-only backup then contains a checksummed `storage.disabled` marker instead of `storage.tar`. Restore with the same Storage mode.
 
 The scripts take an exclusive lock on the Compose directory. A stopped Storage stays stopped. For running Storage, backup requires a clean shutdown, attempts a restart even on failure and retries an anonymous bucket read for up to 30 seconds after starting. Only a successful backup publishes `SHA256SUMS`. After any failure, interruption or host crash, run `docker compose ps -a`, inspect `docker compose logs storage` privately and, if previously running, use `docker compose start storage` and verify a known file through the gateway. A forced kill or power loss can prevent automatic recovery. Keep the last good backup and retry in a fresh directory.
 
 On a fresh target, run `compose/restore.sh --check <folder>` first. Compare the printed project and both volume names with the intended destination. This recomputes the complete manifest for the selected profile, requires no project containers or existing data volumes and creates nothing. Run the same command without `--check` to restore. If interrupted, preserve any partial volumes for inspection and retry on a fresh target. Never delete the source to make room for a drill.
 
+### With an S3 bucket
+
+The files stay in the bucket. `compose/backup.sh` saves the database, without stopping Storage, and writes the name of the bucket in `storage.s3` instead of `storage.tar`: never its credentials, which you keep with `compose/.env`.
+
+Protect the bucket itself: a file deleted there is lost, and a file deleted since a backup is missing after its restore. On AWS, turn on versioning, with a lifecycle rule that deletes old versions once your oldest backup is gone. R2 has no versions: copy the bucket elsewhere on a schedule.
+
+To restore:
+
+1. Stop the former server for good: two servers must not share a bucket.
+2. Set `S3_MAX_ORPHANS=0` in `compose/.env`. The files sent since the backup are unknown to its database, and Storage would take them for orphans. `compose/restore.sh` refuses to start without it.
+3. Run `compose/restore.sh --check <folder>`, compare the bucket it prints, then run it without `--check` and start the stack.
+4. When there are such files, Storage logs `orphan files kept`, with their number. Copy those you need, then empty `S3_MAX_ORPHANS` and run `docker compose up -d`: Storage deletes the others, or logs that they are over its limit.
+
+If the bucket itself is lost, copy its files to a new one, with the object `baseveo-database`, before you start the stack. `compose/restore.sh` then warns that the backup names another bucket.
+
+A backup of one store cannot be restored to the other.
+
 ### Isolated recovery tests
 
 Run `bash compose/check-volumes.sh` and `bash compose/check-backup-errors.sh` offline. On a disposable local Docker engine, `bash compose/check-restore.sh` builds Postgres and checks extensions, project isolation, profile changes, refusal of a running container without a working Storage API and the guard after restoring a backup taken before `baseveo_platform`. `bash compose/check-roles.sh` checks the users, the owners of the internal objects and the guard on a fresh volume and on an upgraded one. These CI jobs need no private service sources.
+
+`python3 compose/check-s3.py` installs, backs up and restores a stack that keeps its files in a disposable S3 server, built from the Auth, Gateway and Storage checkouts next to this one. It takes less than a minute once the images are built. CI runs it too.
 
 For live qualification, use the matching Gateway, Auth and Storage checkouts alongside Infra. Use Linux with Go, Python 3, OpenSSL and an already built Baseveo Postgres image. With a local Docker daemon and a clean environment, run:
 

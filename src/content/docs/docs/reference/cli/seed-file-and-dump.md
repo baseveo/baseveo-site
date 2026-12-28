@@ -21,7 +21,7 @@ seed:
       app_metadata: { plan: pro }
 ```
 
-`db reset` creates them through Auth, after the migrations and before `seed.sql`. They all sign in with `SEED_USERS_PASSWORD`, from `baseveo/.env`, which `start` and `status` show. `seed.sql` finds their IDs in the temporary table `seed_users (email, id)`, empty when the project has no test users:
+`db reset` creates them through Auth, after the migrations and before `seed.sql`. They all sign in with `SEED_USERS_PASSWORD`, from `baseveo/.env`, which `start` and `status` show. `seed.sql` finds their IDs in the temporary table `seed_users (email, id)`, empty when the project has no test users. The addresses are in lower case there, as Auth keeps them:
 
 ```sql
 INSERT INTO organizations (name) VALUES ('Acme');
@@ -33,6 +33,7 @@ WHERE organizations.name = 'Acme' AND seed_users.email = 'alice@example.test';
 
 - Metadata have the limits of Auth, in JSON: 1 KiB for `user_metadata`, 512 bytes for `app_metadata` with the `provider` keys that Auth adds. An invalid entry stops every command before it does anything.
 - When Auth refuses a user, `db reset` stops before `seed.sql` and gives the reason. Run it again once fixed: it starts from an empty database.
+- The name `seed_users` is reserved when the project has test users: with a table of its own by that name, `db reset` stops before it creates them. Without `seed.users`, such a table is filled by `seed.sql` like any other.
 - With the `auth` profile, the users are created, but `seed.sql` is not loaded.
 - `db push` never creates them, on this machine or on a server.
 
