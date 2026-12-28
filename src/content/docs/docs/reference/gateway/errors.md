@@ -22,7 +22,7 @@ Error format: `{"error", "message"}`, plus `reason`, `parameter` and `expected` 
 | 403 | `forbidden` | `role_not_allowed` | `expected` gives the required role |
 | 408 | `request_timeout` | `body_too_slow` | the request body did not arrive within `BODY_READ_TIMEOUT` (`STORAGE_BODY_READ_TIMEOUT` on `/storage/v1`) |
 | 503 | `service_unavailable` | | the service could not be reached, or closed the connection; the message names its prefix. A service can also answer 503 itself, with its own code |
-| 504 | `gateway_timeout` | | the service did not start its answer within `UPSTREAM_TIMEOUT`; it may have done what was asked, so check before sending a write again |
+| 504 | `gateway_timeout` | | the service did not start its answer within `UPSTREAM_TIMEOUT` (`STORAGE_UPSTREAM_TIMEOUT` on `/storage/v1`); it may have done what was asked, so check before sending a write again |
 
 The log line `upstream request failed` gives the code in `answer`, with the request ID and the cause.
 
