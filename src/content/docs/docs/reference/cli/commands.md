@@ -14,7 +14,7 @@ tableOfContents: false
 | [`baseveo stop`](../stop/) | Stops the stack, keeping its data |
 | [`baseveo migration new`](../migration-new/) | Creates `baseveo/migrations/<UTC date>_<name>.sql` |
 | [`baseveo db push`](../db-push/) | Applies pending migrations, all in one transaction, to the local database or with `--remote` to a server's (see [Production](../production/)); `--dry-run` only lists them |
-| [`baseveo db reset`](../db-reset/) | Deletes rows, users and files, restarts the stack, with the profile of the last `start` by default, and applies all migrations, then `baseveo/seed.sql` |
+| [`baseveo db reset`](../db-reset/) | Deletes rows, users and files, restarts the stack, with the profile of the last `start` by default, and applies all migrations, creates the [test users](../seed-file-and-dump/#test-users), then loads `baseveo/seed.sql` |
 | [`baseveo db dump`](../db-dump/) | Writes the schema of the project's tables, or their rows as `INSERT` statements, as SQL |
 | [`baseveo gen types`](../gen-types/) | Writes a zod schema and a type per table and view of the exposed schema |
 | [`baseveo functions`](../functions/) | Writes, runs and deploys [edge functions](../edge-functions/), on the local stack or with `--remote` on a server |

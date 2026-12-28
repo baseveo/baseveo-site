@@ -133,7 +133,7 @@ export const references: Record<string, Reference> = {
   storage: {
     title: 'Storage API', intro: 'Manage buckets, transfer files and share temporary access with signed URLs.',
     quick: ['upload', 'list-files', 'sign-download'],
-    topics: { 'file-metadata': 'File metadata', 'searching-and-sorting-files': 'Searching and sorting files', 'bucket-limits': 'Bucket limits', 'signed-urls': 'Signed URLs', [permissions]: 'Granting access to files', ...database },
+    topics: { 'file-metadata': 'File metadata', 'searching-and-sorting-files': 'Searching and sorting files', 'bucket-limits': 'Bucket limits', 'signed-urls': 'Signed URLs', [permissions]: 'Granting access to files', 'remote-store': 'Remote store', 'deleted-and-orphan-files': 'Deleted and orphan files', ...database },
     groups: [
       { title: 'Files', entries: [
         {

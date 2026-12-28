@@ -1,4 +1,5 @@
 /** Split the two developer READMEs into task pages and command references. */
+import { sectionLinks } from './links.ts';
 import { cli, sdk } from './tools.ts';
 
 function splitAt(text: string, marker: string) {
@@ -42,6 +43,9 @@ function examplesFor(text: string) {
   return { prose, examples };
 }
 
+/** A section of the SDK that goes on the page about files, although others separate them. */
+const uploadNotes = 'Uploads and paths';
+
 /** Regroup the README sections into the tasks of the SDK reference. */
 export function prepareSdk(sections: Map<string, string>) {
   for (const [heading, text] of Object.entries(splitTables(sections.get('Tables') ?? ''))) sections.set(heading, text);
@@ -53,10 +57,10 @@ export function prepareSdk(sections: Map<string, string>) {
   const files = sections.get('Files') ?? '';
   const bucket = files.match(/^const photos = .+;$/m)?.[0];
   if (!bucket) throw new Error('Missing SDK bucket setup');
-  const uploads = sections.get('Uploads and paths');
+  const uploads = sections.get(uploadNotes);
   if (!uploads) throw new Error('Missing SDK upload notes');
   sections.set('Files', files + '\n\n' + uploads);
-  sections.delete('Uploads and paths');
+  sections.delete(uploadNotes);
   // These examples continue the one of "Files": each page must be copyable on its own.
   for (const heading of ['Searching and sorting files', 'Signed URLs']) {
     const text = sections.get(heading);
@@ -65,18 +69,46 @@ export function prepareSdk(sections: Map<string, string>) {
   }
 }
 
+const ignored = ['Checking', 'Releasing', 'Developing the CLI', 'Cloud projects', 'Planned work', 'License'];
+
+/**
+ * Read the sections of a README by heading. A subsection without a page of its own stays on the
+ * page of its section, so that a README may gain one without stopping the site.
+ */
+export function readSections(markdown: string, pages: string[]) {
+  const sections = new Map<string, string>();
+  let parent = '';
+  for (const part of markdown.split(/^(?=###? )/m).filter(part => /^###? /.test(part))) {
+    const [title, ...lines] = part.split('\n');
+    const [level, heading] = [title.indexOf(' '), title.slice(title.indexOf(' ') + 1)];
+    const text = lines.join('\n').trim();
+    if (level === 2) parent = heading;
+    if (ignored.includes(parent)) continue;
+    if (level === 3 && !pages.includes(heading)) {
+      sections.set(parent, (sections.get(parent) + '\n\n## ' + heading + '\n\n' + text).trim());
+      continue;
+    }
+    if (sections.has(heading)) throw new Error('Duplicate heading: ' + heading);
+    sections.set(heading, text);
+  }
+  return sections;
+}
+
 /** Produce an index and all its children before the sync writes any files. */
 export function toolPages(service: 'cli' | 'js-sdk', markdown: string) {
   const reference = service === 'cli' ? cli : sdk;
   const repo = service === 'cli' ? 'cli' : 'js';
   const pages = new Map<string, string>();
-  const sections = new Map<string, string>();
-  for (const part of markdown.split(/^###? /m).slice(1)) {
-    const [heading, ...lines] = part.split('\n');
-    if (['Checking', 'End-to-end tests from source', 'Releasing', 'Developing the CLI', 'Cloud projects', 'Planned work', 'License'].includes(heading)) continue;
-    if (sections.has(heading)) throw new Error('Duplicate heading: ' + heading);
-    sections.set(heading, lines.join('\n').trim());
-  }
+  const sections = readSections(markdown, [
+    ...reference.groups.flatMap(group => group.entries.flatMap(entry => entry.source ?? [])),
+    ...Object.values(reference.topics), ...(service === 'js-sdk' ? [uploadNotes] : []),
+  ]);
+  const published: [string, string][] = [
+    ...reference.groups.flatMap(group => group.entries.map(entry => [entry.slug, entry.source ?? ''] as [string, string])),
+    ...Object.entries(reference.topics),
+  ];
+  const link = sectionLinks('baseveo-' + repo, published.map(([slug]) => slug),
+    published.map(([slug, heading]) => [slug, sections.get(heading) ?? '']));
   function take(heading: string) {
     const text = sections.get(heading);
     if (!text) throw new Error('Missing ' + service + ' section: ' + heading);
@@ -87,7 +119,7 @@ export function toolPages(service: 'cli' | 'js-sdk', markdown: string) {
     if (pages.has(slug)) throw new Error('Duplicate tool page: ' + slug);
     const metadata = { title, editUrl: 'https://github.com/Baseveo/baseveo-' + repo + '/edit/main/README.md', prev: false, next: false, ...extra };
     const fields = Object.entries(metadata).map(([name, value]) => name + ': ' + JSON.stringify(value));
-    pages.set(slug, ['---', ...fields, '---', '', body.replaceAll('](#production)', '](../production/)').replaceAll('](#profiles)', '](../profiles/)').replaceAll('](#server-rendered-applications)', '](../server-rendered-applications/)').replaceAll('](#edge-functions)', '](../edge-functions/)')].join('\n').trimEnd() + '\n');
+    pages.set(slug, ['---', ...fields, '---', '', link(body)].join('\n').trimEnd() + '\n');
   }
   page('', reference.title, '', { description: markdown.split('\n\n')[0], tableOfContents: false });
   if (service === 'js-sdk') {

@@ -1,5 +1,6 @@
 /** Compile the service contracts without executing any of their examples. */
 import { references, type Entry } from './catalog.ts';
+import { sectionLinks } from './links.ts';
 
 /** The part of an operation supplied by the service README. */
 export interface Contract {
@@ -146,11 +147,13 @@ export function servicePages(service: string, markdown: string) {
   }
   const { routes, prefix } = contracts(service, sections);
   const pages = new Map<string, string>();
+  const link = sectionLinks('baseveo-' + service,
+    [...Object.keys(reference.topics), ...reference.groups.flatMap(group => group.entries.map(entry => entry.slug))]);
   function page(slug: string, title: string, body: string, extra: Record<string, unknown> = {}) {
     if (pages.has(slug)) throw new Error('Duplicate page: ' + slug);
     const metadata = { title, editUrl: `https://github.com/Baseveo/baseveo-${service}/edit/main/README.md`, prev: false, next: false, ...extra };
     const fields = Object.entries(metadata).map(([name, value]) => name + ': ' + JSON.stringify(value));
-    let linked = body.replace(/\]\(#([a-z-]+)\)/g, '](../$1/)').replace(/see "Errors"/gi, 'see [Errors](../errors/)');
+    let linked = link(body).replace(/see "Errors"/gi, 'see [Errors](../errors/)');
     if (service === 'realtime') linked = linked.replaceAll('see "Filters"', 'see [Filters](../filters/)');
     pages.set(slug, ['---', ...fields, '---', '', linked].join('\n').trimEnd() + '\n');
   }
