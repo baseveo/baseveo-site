@@ -9,7 +9,7 @@ tableOfContents: false
 The disk fills slowly, then every service fails at once. What grows:
 
 - the Postgres volume, `baseveo_postgres-data`, with your data and its indexes;
-- the storage volume, `baseveo_storage-data`, with the uploaded files;
+- the storage volume, `baseveo_storage-data`, with the uploaded files, unless they are [in an S3 bucket](/docs/self-hosting/production/files-in-an-s3-bucket/);
 - the local backups, `backups/` in the Infra checkout, one folder per backup, until you remove old ones;
 - the images of earlier releases, kept after each upgrade until you remove them;
 - the containers' logs, bounded: each container keeps at most five files of 20 MB.

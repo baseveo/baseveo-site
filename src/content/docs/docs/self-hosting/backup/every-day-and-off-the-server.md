@@ -17,9 +17,10 @@ then copy `backups/` off the server with your tool of choice, after the backup.
 
 ### Losing at most the last day
 
-`pg_dump` takes a picture of the database: whatever was written after the last backup is lost when you restore it. If losing a day is too much, back up more often, or set up continuous archiving of the Postgres write-ahead log with a tool such as [pgBackRest](https://pgbackrest.org) or [WAL-G](https://github.com/wal-g/wal-g), which restores to any point in time. That requires changing the Postgres configuration of the Compose file, and is not covered here; keep backing up the storage files as above.
+`pg_dump` takes a picture of the database: whatever was written after the last backup is lost when you restore it. If losing a day is too much, back up more often, or set up continuous archiving of the Postgres write-ahead log with a tool such as [pgBackRest](https://pgbackrest.org) or [WAL-G](https://github.com/wal-g/wal-g), which restores to any point in time. That requires changing the Postgres configuration of the Compose file, and is not covered here; keep backing up the storage files as above, or [protecting their bucket](/docs/self-hosting/backup/with-an-s3-bucket/#protect-the-bucket).
 
 ### What the backup does not contain
 
 - Postgres roles you created yourself, and settings made with `ALTER DATABASE` or `ALTER ROLE`: `pg_dump` saves one database, not the server. The roles Baseveo uses are recreated from `compose/.env` on restore. If you created roles, save them with `pg_dumpall --roles-only` and recreate them before restoring.
+- The files of an [S3 bucket](/docs/self-hosting/backup/with-an-s3-bucket/), and its credentials, which are in `compose/.env`.
 - Caddy's certificates (the `caddy-data` volume): Caddy requests new ones on a new server.

@@ -17,6 +17,7 @@ tableOfContents: false
 - [ ] `CORS_ALLOWED_ORIGINS` lists your application's origins and not `*`.
 - [ ] Each table your applications use has RLS enabled, with policies.
 - [ ] Backups run every day, a copy leaves the server, and you have restored one once: see [Backup and restore](/docs/self-hosting/backup/).
+- [ ] With files in an S3 bucket: it is private, its key reaches no other bucket, and it has [its own protection](/docs/self-hosting/backup/with-an-s3-bucket/#protect-the-bucket).
 - [ ] An uptime checker outside the server watches the [health probes](/docs/self-hosting/production/health-probes/) and the [read through the API](/docs/self-hosting/production/a-read-through-the-api/), with certificate expiry alerts, and a heartbeat check alerts on a missed backup.
 - [ ] An alert fires when the disk is 80 % full.
 - [ ] You triggered each alert once and saw it clear: see [What to do with each alert](/docs/self-hosting/production/what-to-do-with-each-alert/).

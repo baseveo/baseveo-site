@@ -6,4 +6,4 @@ next: false
 tableOfContents: false
 ---
 
-A backup you never restored is a hope. Rehearse the full [restore procedure](/docs/self-hosting/backup/restore/) on an isolated host after installation and regularly thereafter. Compare file hashes, sign in with a test account, exercise MFA and verify the same policies and rows. Record the recovery time and the age of the restored data. Keep test data isolated until the drill is complete.
+A backup you never restored is a hope. Rehearse the full [restore procedure](/docs/self-hosting/backup/restore/) on an isolated host after installation and regularly thereafter. With an S3 bucket, use a copy of the bucket: never the original, which the running server uses. Compare file hashes, sign in with a test account, exercise MFA and verify the same policies and rows. Record the recovery time and the age of the restored data. Keep test data isolated until the drill is complete.
