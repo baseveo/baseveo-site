@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { prepareSdk, readCommands, splitTables, toolPages } from './generate-tools.ts';
+import { prepareSdk, readCommands, readSections, splitTables, toolPages } from './generate-tools.ts';
 import { tableExamples } from './tools.ts';
 
 const header = '| Command | Role |\n| --- | --- |\n';
@@ -90,4 +90,31 @@ test('a removed file section requires a review of the SDK reference', () => {
   sections.delete('Uploads and paths');
 
   assert.throws(() => prepareSdk(sections), /Missing SDK upload notes/);
+});
+
+const seeds = '## Seeds\n\nLoads a file.\n\n### Dump\n\nWrites one.\n\n### Test users\n\nCreates them.\n';
+
+test('a new subsection stays on the page of its section', () => {
+  const sections = readSections(seeds, ['Seeds', 'Dump']);
+
+  assert.deepEqual([...sections], [
+    ['Seeds', 'Loads a file.\n\n## Test users\n\nCreates them.'],
+    ['Dump', 'Writes one.'],
+  ]);
+});
+
+test('the subsections for contributors stay out of the reference', () => {
+  const sections = readSections('## Checking\n\nRun it.\n\n### From source\n\nBuild it.\n', []);
+
+  assert.equal(sections.size, 0);
+});
+
+test('a new main section still needs a page', () => {
+  const sections = readSections(seeds + '\n## Backups\n\nCopies it.\n', ['Seeds']);
+
+  assert.equal(sections.has('Backups'), true, 'the sync stops on what is left without a page');
+});
+
+test('two sections cannot have the same heading', () => {
+  assert.throws(() => readSections(seeds + seeds, ['Seeds', 'Dump']), /Duplicate heading: Seeds/);
 });

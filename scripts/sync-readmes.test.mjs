@@ -21,7 +21,7 @@ function installGenerator(cwd) {
   }
   mkdirSync(join(cwd, 'src/docs/auth'), { recursive: true });
   mkdirSync(join(cwd, 'src/docs/reference'));
-  for (const path of ['scripts/sync-readmes.mjs', 'src/docs/guides/catalog.ts', 'src/docs/guides/generate.ts', 'src/docs/reference/generate.ts', 'src/docs/reference/generate-tools.ts', 'src/docs/reference/tools.ts', 'src/docs/reference/catalog.ts', 'src/docs/auth/generate.ts', 'src/docs/auth/catalog.ts']) {
+  for (const path of ['scripts/sync-readmes.mjs', 'src/docs/guides/catalog.ts', 'src/docs/guides/generate.ts', 'src/docs/reference/generate.ts', 'src/docs/reference/generate-tools.ts', 'src/docs/reference/links.ts', 'src/docs/reference/tools.ts', 'src/docs/reference/catalog.ts', 'src/docs/auth/generate.ts', 'src/docs/auth/catalog.ts']) {
     copyFileSync(new URL('../' + path, import.meta.url), join(cwd, path));
   }
 }

@@ -29,7 +29,7 @@ At build time, the site takes JavaScript calls from the synced SDK README. The H
 
 ### Developer tool references
 
-The same sync command generates the JavaScript SDK and CLI indexes and their child pages. `src/docs/reference/tools.ts` defines reading order and related pages. `generate-tools.ts` splits the SDK tasks and examples, reads the CLI command table and keeps multi-step guides together. Review the split points when restructuring the SDK README. Unrecognized tasks and commands stop synchronization. Release instructions, planned features and contributor workflows stay in their repositories.
+The same sync command generates the JavaScript SDK and CLI indexes and their child pages. `src/docs/reference/tools.ts` defines reading order and related pages. `generate-tools.ts` splits the SDK tasks and examples, reads the CLI command table and keeps multi-step guides together. Review the split points when restructuring the SDK README. Unrecognized main sections (`##`) and commands stop synchronization; a new subsection (`###`) stays on the page of its section, unless `tools.ts` gives it one. Release instructions, planned features and contributor workflows stay in their repositories.
 
 API pages read their JavaScript snippets from these generated SDK tasks. Keep the two indexes, both page directories and the service references in sync.
 
