@@ -6,7 +6,7 @@ next: false
 tableOfContents: false
 ---
 
-- A Linux server with Docker Engine and the Compose plugin, version 2.24.4 or later (`docker compose version`). Size its disk for the database, the uploaded files and a few local backups.
+- A Linux server with Docker Engine and the Compose plugin, version 2.24.4 or later (`docker compose version`). Size its disk for the database, the uploaded files and a few local backups. The files can also go to [an S3 bucket](/docs/self-hosting/production/files-in-an-s3-bucket/).
 - Two domain names, one for the API and one for Studio, for example `api.example.com` and `studio.example.com`, each with an `A` record (and `AAAA` for IPv6) pointing to the server.
 - Ports 80 and 443 open to the internet, TCP, plus 443 UDP for HTTP/3. Port 80 is needed for the certificate and redirects to HTTPS. Nothing else needs to be reachable, except SSH for you.
 - An SMTP account to send email: your provider's, or a transactional email service.

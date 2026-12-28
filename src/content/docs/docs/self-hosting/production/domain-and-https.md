@@ -33,3 +33,9 @@ large_client_header_buffers 4 16k;
 ```
 
 Caddy accepts much larger headers by default.
+
+With [files in an S3 bucket](/docs/self-hosting/production/files-in-an-s3-bucket/), an upload is answered only once the whole file is in the bucket. The gateway waits for an hour, and that proxy must wait as long, or a large file fails with 504. For nginx, whose default is 60 seconds:
+
+```nginx
+proxy_read_timeout 3600s;
+```

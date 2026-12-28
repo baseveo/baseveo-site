@@ -8,7 +8,7 @@ Each service runs as one instance, on one server: there is no failover. Plan for
 
 ## What you need
 
-- A Linux server with Docker Engine and the Compose plugin, version 2.24.4 or later (`docker compose version`). Size its disk for the database, the uploaded files and a few local backups.
+- A Linux server with Docker Engine and the Compose plugin, version 2.24.4 or later (`docker compose version`). Size its disk for the database, the uploaded files and a few local backups. The files can also go to [an S3 bucket](#files-in-an-s3-bucket).
 - Two domain names, one for the API and one for Studio, for example `api.example.com` and `studio.example.com`, each with an `A` record (and `AAAA` for IPv6) pointing to the server.
 - Ports 80 and 443 open to the internet, TCP, plus 443 UDP for HTTP/3. Port 80 is needed for the certificate and redirects to HTTPS. Nothing else needs to be reachable, except SSH for you.
 - An SMTP account to send email: your provider's, or a transactional email service.
@@ -128,6 +128,12 @@ large_client_header_buffers 4 16k;
 
 Caddy accepts much larger headers by default.
 
+With [files in an S3 bucket](#files-in-an-s3-bucket), an upload is answered only once the whole file is in the bucket. The gateway waits for an hour, and that proxy must wait as long, or a large file fails with 504. For nginx, whose default is 60 seconds:
+
+```nginx
+proxy_read_timeout 3600s;
+```
+
 ## Email
 
 Set the mail delivery options in `compose/.env`. Replace the example addresses and credentials with your own.
@@ -212,6 +218,61 @@ Caddy picks the site by name and serves its certificate, so the browser must use
 
 Every setting of a service is listed in its [reference page](/docs/reference/auth/).
 
+## Files in an S3 bucket
+
+Skip this chapter to keep the uploaded files on the server's disk, the default.
+
+From v0.16.0, they can go to a private bucket of AWS S3, Cloudflare R2 or another S3 service instead. The disk of the server then no longer grows with them. The database keeps their names, their owners and your policies, and the API answers the same. An earlier release ignores these settings and writes to the disk.
+
+It is tested with [Versity S3 Gateway](https://github.com/versity/versitygw). AWS S3 and Cloudflare R2 have not been tested yet: try yours with test files first.
+
+**Choose before the first file.** Changing the store later moves nothing: the files already sent answer 404, and there is no command to copy them.
+
+1. **Create a private bucket** for this Baseveo alone. Two installs must never share a bucket and a prefix. Above all, never start a copy of the database, for a test, with the original's bucket: it could delete files that the original still needs.
+2. **Create a key limited to this bucket.** On R2, an API token with "Object Read & Write" on this bucket only. On AWS, a user with this policy:
+   ```json
+   {
+     "Version": "2012-10-17",
+     "Statement": [
+       {
+         "Effect": "Allow",
+         "Action": ["s3:ListBucket", "s3:ListBucketMultipartUploads"],
+         "Resource": "arn:aws:s3:::my-bucket"
+       },
+       {
+         "Effect": "Allow",
+         "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:AbortMultipartUpload"],
+         "Resource": "arn:aws:s3:::my-bucket/*"
+       }
+     ]
+   }
+   ```
+3. **Fill in `compose/.env`:**
+   ```bash
+   STORAGE_BACKEND=s3
+   S3_ENDPOINT=
+   S3_REGION=eu-west-3
+   S3_BUCKET=my-bucket
+   S3_PREFIX=baseveo/
+   S3_ACCESS_KEY_ID=
+   S3_SECRET_ACCESS_KEY=
+   ```
+
+   For AWS, leave `S3_ENDPOINT` empty and give the region of the bucket. For R2, use `S3_ENDPOINT=https://<account>.r2.cloudflarestorage.com` and `S3_REGION=auto`.
+
+   `S3_PREFIX` is optional: a folder in the bucket, with a slash at the end.
+4. **[Start](#start) the stack**, then upload a file and download it. Storage does not start when a value is missing, and is not `healthy` when the bucket does not answer or refuses the key: `docker compose logs storage` says why.
+
+Then [protect the bucket](/docs/self-hosting/backup/with-an-s3-bucket/#protect-the-bucket): `compose/backup.sh` does not copy its files.
+
+Keep some free disk for the uploads in progress: each file is received whole on the server before it goes to the bucket.
+
+### Files that the database does not know
+
+A hard stop in the middle of an upload can leave a file in the bucket that the database does not know. Storage looks for these files at startup, then once a day, and deletes them. It deletes none when the bucket seems to belong to another database, or when there are too many: more than 5 % of the files, and more than 10. It then logs `orphan files kept` and goes on serving files.
+
+`S3_MAX_ORPHANS` changes this limit: a number such as `50`, a share such as `2%`, or `0` to never delete any. The [storage reference](/docs/reference/storage/remote-store/) gives every case.
+
 ## Start
 
 Run the commands from the Infra checkout with the [release exports](#get-the-release) set.
@@ -266,6 +327,10 @@ restrict,port-forwarding,permitopen="127.0.0.1:5432" ssh-ed25519 AAAA... ci
 ## Data on disk
 
 Postgres keeps the database in the `baseveo_postgres-data` volume, the storage service the uploaded files in `baseveo_storage-data`, and Caddy its certificates in `baseveo_caddy-data`. Docker keeps volumes under `/var/lib/docker/volumes`: watch that disk's free space, as [Monitoring](#disk) explains. `docker compose down` keeps them; `docker compose down -v` deletes them, data included.
+
+With [files in an S3 bucket](#files-in-an-s3-bucket), `baseveo_storage-data` only holds the uploads in progress.
+
+The space of a deleted or replaced file is free a little over an hour later, on the disk as in a bucket, so that the downloads under way can end.
 
 ## Monitoring
 
@@ -334,7 +399,7 @@ If a script then copies the backup off the server, call the heartbeat after that
 The disk fills slowly, then every service fails at once. What grows:
 
 - the Postgres volume, `baseveo_postgres-data`, with your data and its indexes;
-- the storage volume, `baseveo_storage-data`, with the uploaded files;
+- the storage volume, `baseveo_storage-data`, with the uploaded files, unless they are [in an S3 bucket](#files-in-an-s3-bucket);
 - the local backups, `backups/` in the Infra checkout, one folder per backup, until you remove old ones;
 - the images of earlier releases, kept after each upgrade until you remove them;
 - the containers' logs, bounded: each container keeps at most five files of 20 MB.
@@ -403,6 +468,7 @@ Try each alert once before going live: stop the service it watches, for example 
 - [ ] `CORS_ALLOWED_ORIGINS` lists your application's origins and not `*`.
 - [ ] Each table your applications use has RLS enabled, with policies.
 - [ ] Backups run every day, a copy leaves the server, and you have restored one once: see [Backup and restore](/docs/self-hosting/backup/).
+- [ ] With files in an S3 bucket: it is private, its key reaches no other bucket, and it has [its own protection](/docs/self-hosting/backup/with-an-s3-bucket/#protect-the-bucket).
 - [ ] An uptime checker outside the server watches the [health probes](#health-probes) and the [read through the API](#a-read-through-the-api), with certificate expiry alerts, and a heartbeat check alerts on a missed backup.
 - [ ] An alert fires when the disk is 80 % full.
 - [ ] You triggered each alert once and saw it clear: see [What to do with each alert](#what-to-do-with-each-alert).
