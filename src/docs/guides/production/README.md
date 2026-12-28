@@ -13,7 +13,7 @@ Each service runs as one instance, on one server: there is no failover. Plan for
 - Ports 80 and 443 open to the internet, TCP, plus 443 UDP for HTTP/3. Port 80 is needed for the certificate and redirects to HTTPS. Nothing else needs to be reachable, except SSH for you.
 - An SMTP account to send email: your provider's, or a transactional email service.
 
-Docker opens the ports it publishes in the firewall by itself, bypassing tools such as `ufw`. The production files only publish Caddy's ports 80 and 443: do not add `ports` to any other service.
+Docker opens the ports it publishes in the firewall by itself, bypassing tools such as `ufw`. The production files only publish Caddy's ports 80 and 443 on the network. Postgres is published on `127.0.0.1` only, for [your migrations](#deploy-your-migrations): do not add `ports` to any other service.
 
 ## Get the release
 
@@ -234,6 +234,35 @@ The probe answers `{"service":"auth","status":"ok",...}`. Open `https://studio.e
 
 Every service restarts with Docker, so with the server, unless you stopped it yourself.
 
+## Deploy your migrations
+
+`baseveo db push --remote` applies the migrations of your project to the server, and records each one. It reaches Postgres through an SSH tunnel, because the server only publishes it on its own `127.0.0.1`.
+
+First [back up the server](/docs/self-hosting/backup/). Then, on your workstation, open the tunnel and keep it open. If you set `POSTGRES_LOCAL_PORT` on the server, replace the last `5432` with it.
+
+```bash
+ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:54329:127.0.0.1:5432 user@server
+```
+
+In another terminal, from the folder of your project, enter the `API_DB_PASSWORD` of the server's `compose/.env`, look at the list of pending migrations, then apply it:
+
+```bash
+read -rs API_DB_PASSWORD
+export BASEVEO_DB_URL="postgres://baseveo_api:$API_DB_PASSWORD@127.0.0.1:54329/baseveo?sslmode=disable"
+baseveo db push --remote --dry-run
+baseveo db push --remote
+```
+
+`sslmode=disable` is for this address only: SSH already encrypts the connection. Run the dry run once more: it must list no pending migration. [In production](/docs/reference/cli/production/) explains what the command checks and when it refuses.
+
+### From your CI
+
+The commands are the same, with `--yes` after `--remote` since nobody answers the question. Keep `BASEVEO_DB_URL` and the private SSH key in the secrets of the CI. Give it an SSH key of its own, that can open this tunnel and nothing else. In `~/.ssh/authorized_keys` on the server:
+
+```text
+restrict,port-forwarding,permitopen="127.0.0.1:5432" ssh-ed25519 AAAA... ci
+```
+
 ## Data on disk
 
 Postgres keeps the database in the `baseveo_postgres-data` volume, the storage service the uploaded files in `baseveo_storage-data`, and Caddy its certificates in `baseveo_caddy-data`. Docker keeps volumes under `/var/lib/docker/volumes`: watch that disk's free space, as [Monitoring](#disk) explains. `docker compose down` keeps them; `docker compose down -v` deletes them, data included.
@@ -365,7 +394,8 @@ Try each alert once before going live: stop the service it watches, for example 
 
 - [ ] `https://api.example.com` and `https://studio.example.com` answer with a valid certificate, and `http://` redirects to them.
 - [ ] `https://api.example.com/meta/v1/schemas` answers 404, unless you chose to expose it.
-- [ ] Only ports 22, 80 and 443 are reachable from outside: `docker compose ps` shows published ports on `caddy` only.
+- [ ] Only ports 22, 80 and 443 are reachable from outside: `docker compose ps` shows published ports on `caddy`, and on `127.0.0.1` for `postgres`.
+- [ ] Your migrations are applied with `baseveo db push --remote`, never by hand in Studio: see [Deploy your migrations](#deploy-your-migrations).
 - [ ] Every required value of `compose/.env` is set and none contains `change-me`; the file is readable by its owner only (`chmod 600`), and a copy is kept outside the server.
 - [ ] `SERVICE_ROLE_KEY` appears in no client application, only `ANON_KEY` does.
 - [ ] Opening `https://studio.example.com` asks for the dashboard account, or answers 403 outside `DASHBOARD_ALLOWED_IPS`; its password was generated with `openssl rand -base64 24` and is kept in a password manager.

@@ -11,4 +11,4 @@ tableOfContents: false
 - Ports 80 and 443 open to the internet, TCP, plus 443 UDP for HTTP/3. Port 80 is needed for the certificate and redirects to HTTPS. Nothing else needs to be reachable, except SSH for you.
 - An SMTP account to send email: your provider's, or a transactional email service.
 
-Docker opens the ports it publishes in the firewall by itself, bypassing tools such as `ufw`. The production files only publish Caddy's ports 80 and 443: do not add `ports` to any other service.
+Docker opens the ports it publishes in the firewall by itself, bypassing tools such as `ufw`. The production files only publish Caddy's ports 80 and 443 on the network. Postgres is published on `127.0.0.1` only, for [your migrations](/docs/self-hosting/production/deploy-your-migrations/): do not add `ports` to any other service.
