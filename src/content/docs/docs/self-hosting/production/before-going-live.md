@@ -8,7 +8,8 @@ tableOfContents: false
 
 - [ ] `https://api.example.com` and `https://studio.example.com` answer with a valid certificate, and `http://` redirects to them.
 - [ ] `https://api.example.com/meta/v1/schemas` answers 404, unless you chose to expose it.
-- [ ] Only ports 22, 80 and 443 are reachable from outside: `docker compose ps` shows published ports on `caddy` only.
+- [ ] Only ports 22, 80 and 443 are reachable from outside: `docker compose ps` shows published ports on `caddy`, and on `127.0.0.1` for `postgres`.
+- [ ] Your migrations are applied with `baseveo db push --remote`, never by hand in Studio: see [Deploy your migrations](/docs/self-hosting/production/deploy-your-migrations/).
 - [ ] Every required value of `compose/.env` is set and none contains `change-me`; the file is readable by its owner only (`chmod 600`), and a copy is kept outside the server.
 - [ ] `SERVICE_ROLE_KEY` appears in no client application, only `ANON_KEY` does.
 - [ ] Opening `https://studio.example.com` asks for the dashboard account, or answers 403 outside `DASHBOARD_ALLOWED_IPS`; its password was generated with `openssl rand -base64 24` and is kept in a password manager.

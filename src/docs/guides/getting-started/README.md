@@ -96,4 +96,5 @@ Your app can now write and read a private row. Choose what to build next.
 - [Handle errors in the SDK](/docs/reference/js-sdk/results-and-errors/).
 - [Filter and sort rows](/docs/reference/rest/read-rows/).
 - [Run code on your server](/docs/guides/edge-functions/) with edge functions.
+- [Deploy your migrations](/docs/self-hosting/production/deploy-your-migrations/) to your own server.
 - [Run Baseveo on your own server](/docs/self-hosting/production/).
