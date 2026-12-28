@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { chapters, guidePages, withStartup } from './generate.ts';
-import { frameworkGuides, guideFor, selfHostingGuides } from './catalog.ts';
+import { frameworkGuides, guideFor, rendering, selfHostingGuides } from './catalog.ts';
 
 const production = 'self-hosting/production';
 
@@ -63,4 +63,11 @@ test('the indexes list every guide once, frameworks apart from servers', () => {
   assert.deepEqual(frameworkGuides.map(guide => guide.title), ['Next.js', 'Nuxt', 'SvelteKit', 'TanStack Start', 'React', 'Vue', 'Angular', 'Astro', 'SolidJS', 'JavaScript', 'Server rendering']);
   assert(selfHostingGuides.every(guide => guide.path.startsWith('self-hosting/')));
   assert.equal(selfHostingGuides[0].path, production);
+});
+
+test('each framework says where its pages are rendered', () => {
+  const on = (where: string | undefined) => frameworkGuides.filter(guide => rendering(guide) === where).map(guide => guide.title);
+  assert.deepEqual(on('Server'), ['Next.js', 'Nuxt', 'SvelteKit', 'TanStack Start']);
+  assert.deepEqual(on('Browser'), ['React', 'Vue', 'Angular', 'Astro', 'SolidJS', 'JavaScript']);
+  assert.deepEqual(on(undefined), ['Server rendering']);
 });

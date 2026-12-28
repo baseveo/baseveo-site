@@ -31,6 +31,13 @@ export const featureGuides = guides.filter(guide => ['guides/authentication', 'g
 /** The guides about building an application on its own framework. */
 export const frameworkGuides = guides.filter(guide => guide.path.startsWith('guides/') && !['guides/getting-started', 'guides/edge-functions'].includes(guide.path) && !featureGuides.includes(guide));
 
+const serverFrameworks = ['guides/nextjs', 'guides/nuxt', 'guides/sveltekit', 'guides/tanstack-start'];
+/** Where the application of a framework guide renders its rows; nothing for a guide that is about no framework. */
+export function rendering(guide: { path: string }) {
+  if (guide.path === 'guides/server-rendering') return undefined;
+  return serverFrameworks.includes(guide.path) ? 'Server' : 'Browser';
+}
+
 /** Locate a guide independently of the Starlight collection. */
 export function guideFor(id: string) {
   return guides.find(guide => id === 'docs/' + guide.path || id.startsWith('docs/' + guide.path + '/'));
