@@ -6,6 +6,7 @@ const home = Astro.locals.starlightRoute.entry.id === 'docs';
 const featured = home ? [guides[0], selfHostingGuides[0]] : selfHostingGuides;
 const groups = home ? [
   { title: 'Build your app', pages: [
+    ['Work with a coding agent', 'guides/coding-agents'],
     ['Create a JavaScript client', 'reference/js-sdk/getting-started'],
     ['Manage a local project', 'reference/cli'],
     ['Read and write rows', 'reference/js-sdk/tables'],

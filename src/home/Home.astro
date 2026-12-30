@@ -57,6 +57,7 @@ const canonical = new URL('/', Astro.site).href;
             Cloud <i></i>
           </a>
           <a href="#sdk">SDK</a>
+          <a href="#agents">Agents</a>
           <a href={documentationOnline ? links.docs : '#questions'}>
             Docs
             <Icon name="arrow-up-right" />
@@ -163,6 +164,41 @@ const canonical = new URL('/', Astro.site).href;
           <SdkTabs />
         </section>
       </div>
+      <section class="wrap split block" id="agents">
+        <div>
+          <small>Coding agents</small>
+          <h2>
+            Your agent writes it.
+            <br />
+            <em>Postgres checks it.</em>
+          </h2>
+          <p>
+            Baseveo comes with an MCP server for Claude Code, Codex, Cursor and others. Your agent searches the
+            docs, reads your real schema and tries its policies as any user, on your machine.
+          </p>
+          <a class="link" href={documentationOnline ? links.agents : '#product'}>
+            Connect your agent
+            <Icon name="arrow-up-right" />
+          </a>
+        </div>
+        <article class="editor" aria-label="Connect a coding agent">
+          <div class="snippet">
+            <div class="bar">
+              Terminal
+              <button aria-label="Copy command">
+                <Icon name="copy" />
+              </button>
+              <span role="status"></span>
+            </div>
+            <pre><code>claude mcp add --scope project baseveo -- npx baseveo mcp</code></pre>
+            <p class="asked">
+              <b>You</b> Can Sam change Alice’s task?
+              <br />
+              <b>Agent</b> No. As Sam, the same update returns <code>UPDATE 0</code>: the policy hides the row.
+            </p>
+          </div>
+        </article>
+      </section>
       <section class="wrap block" id="product">
         <small>Platform</small>
         <h2>

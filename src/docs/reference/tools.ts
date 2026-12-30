@@ -80,11 +80,12 @@ export const cli: Reference = {
       command('functions', ['edge-functions', 'manage-deployed-functions', 'deploy-from-git', 'doctor', 'js-sdk/edge-functions']),
       command('doctor', ['edge-functions', 'start']),
     ] },
+    { title: 'Coding assistants', entries: [command('mcp', ['coding-assistants', 'status', 'db-dump'])] },
     { title: 'About the CLI', entries: [command('licenses', ['installing'])] },
   ],
   topics: {
     installing: 'Installing', 'starting-a-project': 'Starting a project', commands: 'Commands', profiles: 'Profiles', 'edge-functions': 'Edge functions', 'deploy-edge-functions-to-a-server': 'Deploy edge functions to a server', 'manage-deployed-functions': 'Manage deployed functions', 'deploy-from-git': 'Deploy from Git',
-    'seed-file-and-dump': 'Seed file and dump', 'types-for-the-sdk': 'Types for the SDK',
+    'seed-file-and-dump': 'Seed file and dump', 'types-for-the-sdk': 'Types for the SDK', 'coding-assistants': 'Coding assistants',
     'server-rendered-applications': 'Server-rendered applications',
     captcha: 'CAPTCHA',
     production: 'Production', 'service-images': 'Service images',
