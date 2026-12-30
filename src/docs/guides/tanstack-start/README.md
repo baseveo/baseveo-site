@@ -1,6 +1,6 @@
 # TanStack Start
 
-Build a private todo list with server functions: the server renders the rows of the signed-in user, and the browser never receives a token. Tested with TanStack Start 1.170, React 19.3 and `@baseveo/ssr` 0.3.
+Build a private todo list with server functions: the server renders the rows of the signed-in user, and the browser never receives a token. Tested with TanStack Start 1.170, React 19.3 and `@baseveo/ssr` 0.6.
 
 ## Create the app
 

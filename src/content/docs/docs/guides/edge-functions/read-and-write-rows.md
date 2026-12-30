@@ -9,7 +9,7 @@ tableOfContents: false
 The function calls your project's API as the user who called it. [Row level security](/docs/guides/getting-started/create-a-table/) applies: Alice gets the rows of Alice.
 
 ```ts title="baseveo/functions/summary/index.ts"
-import { createClient } from 'npm:@baseveo/baseveo-js@^0.4';
+import { createClient } from 'npm:@baseveo/baseveo-js@^0.6';
 
 export default async (request: Request): Promise<Response> => {
   const baseveo = createClient({

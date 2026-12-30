@@ -108,7 +108,7 @@ ACME_EMAIL=admin@example.com
 
 Caddy obtains a certificate for `BASEVEO_DOMAIN` and `STUDIO_DOMAIN` from Let's Encrypt when it starts, and renews them by itself; `ACME_EMAIL` receives the certificate authority's notices. Both DNS records must already point to the server, otherwise the certificate request fails, and the certificate authority limits how often you can retry.
 
-On `BASEVEO_DOMAIN`, Caddy sends the public API's routes (`/auth/v1`, `/rest/v1`, `/realtime/v1`, `/storage/v1`, `/healthz`) to the gateway and answers 404 to anything else. `STUDIO_DOMAIN` serves the dashboard: `https://studio.example.com` opens Studio. Two host names keep Studio's pages, and the server that calls the API with the `service_role` key on their behalf, in another origin than the API's, so that the browser keeps them apart.
+On `BASEVEO_DOMAIN`, Caddy sends the public API's routes (`/auth/v1`, `/rest/v1`, `/realtime/v1`, `/storage/v1`, `/functions/v1`, `/healthz`) to the gateway and answers 404 to anything else. `STUDIO_DOMAIN` serves the dashboard: `https://studio.example.com` opens Studio. Two host names keep Studio's pages, and the server that calls the API with the `service_role` key on their behalf, in another origin than the API's, so that the browser keeps them apart.
 
 `/meta/v1`, the API that runs any SQL with the `service_role` key, is not public: Studio reaches it through the gateway inside the Docker network. If a tool of yours needs it from outside, add `/meta/v1 /meta/v1/*` to the `@api` matcher in `compose/caddy/Caddyfile`, and keep the `service_role` key on that tool's server.
 

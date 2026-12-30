@@ -38,7 +38,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: Baseveo/baseveo-cli@v0.14.0
+      - uses: Baseveo/baseveo-cli@v0.16.0
   deploy:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
@@ -49,14 +49,14 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: Baseveo/baseveo-cli@v0.14.0
+      - uses: Baseveo/baseveo-cli@v0.16.0
         with:
           command: deploy
           url: ${{ vars.BASEVEO_URL }}
           deploy-key: ${{ secrets.BASEVEO_FUNCTIONS_DEPLOY_KEY }}
 ```
 
-Use the version of your server in place of `v0.14.0`.
+Use the version of your server in place of `v0.16.0`.
 
 On **GitLab**, with a runner that allows Docker-in-Docker, make both variables protected and mask the key:
 
@@ -66,7 +66,7 @@ On **GitLab**, with a runner that allows Docker-in-Docker, make both variables p
   services: ["docker:28-dind"]
   variables:
     DOCKER_TLS_CERTDIR: "/certs"
-    BASEVEO_VERSION: v0.14.0
+    BASEVEO_VERSION: v0.16.0
     BASEVEO_INSTALL_DIR: /usr/local/bin
   before_script:
     - apk add --no-cache curl

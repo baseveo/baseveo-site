@@ -8,4 +8,4 @@ description: "Render the rows of the signed-in user with Nitro routes and useFet
 guideSteps: [{"title":"Create the app","slug":"create-the-app","anchors":[]},{"title":"Connect to Baseveo","slug":"connect-to-baseveo","anchors":[]},{"title":"Read and change rows","slug":"read-and-change-rows","anchors":[]},{"title":"Show the page","slug":"show-the-page","anchors":[]},{"title":"Run it","slug":"run-it","anchors":[]}]
 ---
 
-Build a private todo list with Nitro routes: the server renders the rows of the signed-in user, and the browser never receives a token. Tested with Nuxt 4.7, Vue 3.5 and `@baseveo/ssr` 0.3.
+Build a private todo list with Nitro routes: the server renders the rows of the signed-in user, and the browser never receives a token. Tested with Nuxt 4.7, Vue 3.5 and `@baseveo/ssr` 0.6.
