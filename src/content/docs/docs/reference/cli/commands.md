@@ -19,6 +19,7 @@ tableOfContents: false
 | [`baseveo gen types`](../gen-types/) | Writes a zod schema and a type per table and view of the exposed schema |
 | [`baseveo functions`](../functions/) | Writes, runs and deploys [edge functions](../edge-functions/), on the local stack or with `--remote` on a server |
 | [`baseveo doctor`](../doctor/) | Checks that this machine can isolate edge functions |
+| [`baseveo mcp`](../mcp/) | Serves the local stack to a [coding assistant](../coding-assistants/), which starts this command itself |
 | [`baseveo licenses`](../licenses/) | Prints the licenses of the software the CLI contains |
 
 `--workdir folder` chooses the project root, the current folder by default.

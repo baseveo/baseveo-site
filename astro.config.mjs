@@ -46,7 +46,7 @@ export default defineConfig({
         styleOverrides: { borderRadius: '12px', codeFontFamily: 'var(--mono)' },
       },
       sidebar: [
-        { label: 'Start', items: ['docs/guides/getting-started', 'docs/guides/edge-functions'] },
+        { label: 'Start', items: ['docs/guides/getting-started', 'docs/guides/coding-agents', 'docs/guides/edge-functions'] },
         { label: 'Build', items: ['authentication', 'row-level-security', 'files', 'realtime'].map(name => 'docs/guides/' + name) },
         { label: 'Frameworks', items: ['nextjs', 'nuxt', 'sveltekit', 'tanstack-start', 'react', 'vue', 'angular', 'astro', 'solidjs', 'javascript', 'server-rendering'].map(name => 'docs/guides/' + name) },
         { label: 'Self-hosting', items: ['docs/self-hosting'] },

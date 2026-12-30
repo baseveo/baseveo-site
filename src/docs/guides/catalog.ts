@@ -1,6 +1,7 @@
 /** Guide paths and reading order. Section names and examples come from the READMEs. */
 export const guides = [
   { path: 'guides/getting-started', title: 'Getting started', summary: 'Start a local project, create your first table and query it from a TypeScript app.' },
+  { path: 'guides/coding-agents', title: 'Coding agents', summary: 'Give Claude Code, Codex or Cursor the documentation, your schema and the means to check their work.' },
   { path: 'guides/authentication', title: 'Authentication', summary: 'Sign people in with a password, an email or Google, and ask for a second factor.' },
   { path: 'guides/row-level-security', title: 'Row level security', summary: 'Choose who reads and writes each row: owners, members and administrators.' },
   { path: 'guides/files', title: 'Files', summary: 'Upload from the browser, keep files private, share them for a while or publish them.' },
@@ -29,7 +30,7 @@ export const selfHostingGuides = guides.filter(guide => guide.path.startsWith('s
 /** The guides about one feature, for every application. */
 export const featureGuides = guides.filter(guide => ['guides/authentication', 'guides/row-level-security', 'guides/files', 'guides/realtime'].includes(guide.path));
 /** The guides about building an application on its own framework. */
-export const frameworkGuides = guides.filter(guide => guide.path.startsWith('guides/') && !['guides/getting-started', 'guides/edge-functions'].includes(guide.path) && !featureGuides.includes(guide));
+export const frameworkGuides = guides.filter(guide => guide.path.startsWith('guides/') && !['guides/getting-started', 'guides/coding-agents', 'guides/edge-functions'].includes(guide.path) && !featureGuides.includes(guide));
 
 const serverFrameworks = ['guides/nextjs', 'guides/nuxt', 'guides/sveltekit', 'guides/tanstack-start'];
 /** Where the application of a framework guide renders its rows; nothing for a guide that is about no framework. */

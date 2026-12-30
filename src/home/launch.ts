@@ -44,6 +44,7 @@ export const links = {
   realtime: '/docs/reference/realtime/',
   storage: '/docs/reference/storage/',
   functions: '/docs/guides/edge-functions/',
+  agents: '/docs/guides/coding-agents/',
   cli: '/docs/reference/cli/',
   sdk: '/docs/reference/js-sdk/',
   github: 'https://github.com/Baseveo',

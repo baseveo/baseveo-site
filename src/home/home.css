@@ -837,6 +837,21 @@ footer a:first-child {
 #sdk {
   border: 0;
 }
+#agents pre {
+  min-height: 0;
+}
+.asked {
+  margin: 14px 22px 26px;
+  padding-top: 18px;
+  border-top: 1px solid #264259;
+  color: #cfe3ec;
+  font-size: 14px;
+  line-height: 2;
+}
+.asked b {
+  color: var(--action);
+  margin-right: 8px;
+}
 .night .editor {
   box-shadow: 0 22px 40px #00112259;
 }
