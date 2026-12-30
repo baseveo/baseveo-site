@@ -6,14 +6,15 @@ next: false
 tableOfContents: false
 ---
 
-For an installation made with the [production guide](/docs/self-hosting/production/), run all server commands from the Infra checkout in Bash. Re-select the current version before taking the backup. For installations predating the release overlay, keep the original configuration for backup and test the transition on another host first.
+For an installation made with the [production guide](/docs/self-hosting/production/), run all server commands from the Infra checkout in Bash. For installations predating the release overlay, keep the original configuration for backup and test the transition on another host first.
 
 ```bash
 export COMPOSE_FILE=compose/docker-compose.yml:compose/docker-compose.production.yml:compose/docker-compose.release.yml
-BASEVEO_VERSION=$(git describe --tags --exact-match --match 'v[0-9]*' HEAD) || exit 1
-export BASEVEO_VERSION
+unset BASEVEO_VERSION
+grep '^BASEVEO_VERSION=' compose/.env
 ```
 
+The last command prints the version of your install, which selects the images. If it prints nothing, your install predates this setting: read the version that runs in step 2, then add it, for example `echo BASEVEO_VERSION=v0.17.0 >> compose/.env`. Remove `BASEVEO_VERSION` from your scheduled jobs and shell profiles too: an exported value wins over the file.
 
 1. **Read the release notes** of every version between yours and the target, on the [releases of `baseveo-cli`](https://github.com/Baseveo/baseveo-cli/releases). Look for the **Breaking changes**, **Manual steps** and **Security** sections.
 2. **Check your version**: Using your own domain and the public key in `ANON_KEY`, `GET /healthz` of each service answers its version. Through the gateway: `curl -fsS https://api.example.com/auth/v1/healthz -H "apikey: $ANON_KEY"`.

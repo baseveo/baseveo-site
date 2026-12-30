@@ -10,7 +10,7 @@ A backup that stays on the server is lost with it. Schedule the script, and copy
 
 ```bash
 # crontab -e of the account that runs Baseveo
-0 3 * * * cd /srv/baseveo/baseveo-infra && export COMPOSE_FILE=compose/docker-compose.yml:compose/docker-compose.production.yml:compose/docker-compose.release.yml && BASEVEO_VERSION=$(git describe --tags --exact-match --match 'v[0-9]*' HEAD) && export BASEVEO_VERSION && mkdir -p backups && compose/backup.sh >>backups/backup.log 2>&1
+0 3 * * * cd /srv/baseveo/baseveo-infra && export COMPOSE_FILE=compose/docker-compose.yml:compose/docker-compose.production.yml:compose/docker-compose.release.yml && mkdir -p backups && compose/backup.sh >>backups/backup.log 2>&1
 ```
 
 then copy `backups/` off the server with your tool of choice, after the backup.
