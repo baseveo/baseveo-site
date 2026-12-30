@@ -9,7 +9,10 @@ tableOfContents: false
 ```bash
 cp compose/.env.example compose/.env
 chmod 600 compose/.env
+echo "BASEVEO_VERSION=${version:?set it to the release tag you cloned}" >> compose/.env
 ```
+
+`BASEVEO_VERSION` selects the images. Every later command reads it from `compose/.env`, so do not export it: an exported value would win over the file. Only an [upgrade](/docs/self-hosting/upgrading/) changes it.
 
 Fill in the empty values of `compose/.env`. The stack refuses to start while a required value is empty, and the gateway, Studio and the services refuse any key or secret that contains `change-me`, the marker of example values:
 
@@ -36,7 +39,7 @@ done
 The signing key pair combines ML-DSA-65 and Ed25519, which OpenSSL cannot produce; the auth service prints both lines, ready to paste:
 
 ```bash
-docker run --rm "ghcr.io/baseveo/baseveo-auth:${BASEVEO_VERSION:?select the Infra release first}" generate-signing-key
+docker run --rm "ghcr.io/baseveo/baseveo-auth:$(sed -n 's/^BASEVEO_VERSION=//p' compose/.env)" generate-signing-key
 ```
 
 Keep a copy of `compose/.env` outside the server, for example in a password manager: a backup cannot be used without it. Losing `JWT_SIGNING_KEY` invalidates every access token already issued; losing `MFA_ENCRYPTION_KEY` makes every enrolled second factor unusable, for good.
@@ -57,7 +60,7 @@ Several MFA keys can be configured: all of them open stored secrets and recogniz
 
 Keep the old key with the backups taken before the rotation, for as long as you keep them: a restored factor or recovery code needs the key that wrote it. Auth refuses to start when a key still in use is missing, and names it with its counts. The [auth reference](/docs/reference/auth/second-factor/) gives the details, including how to go back to an earlier release.
 
-To keep the keys out of `compose/.env`, for example in a file written by your secret manager, put one `ID:key` per line in a file that belongs to the auth user, 65532, with mode 0400, `legacy` included. Then point to it and add the keyring overlay to the exports, with `MFA_ENCRYPTION_KEY` and `MFA_ENCRYPTION_KEYS` empty in `compose/.env`:
+To keep the keys out of `compose/.env`, for example in a file written by your secret manager, put one `ID:key` per line in a file that belongs to the auth user, 65532, with mode 0400, `legacy` included. Then point to it and add the keyring overlay to `COMPOSE_FILE`, with `MFA_ENCRYPTION_KEY` and `MFA_ENCRYPTION_KEYS` empty in `compose/.env`:
 
 ```bash
 sudo install -o 65532 -g 65532 -m 0400 /dev/stdin /etc/baseveo/mfa-encryption-keys

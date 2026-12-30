@@ -12,14 +12,15 @@ A Baseveo version is one number for the whole platform: every service and the CL
 
 ## Before you upgrade
 
-For an installation made with the [production guide](/docs/self-hosting/production/), run all server commands from the Infra checkout in Bash. Re-select the current version before taking the backup. For installations predating the release overlay, keep the original configuration for backup and test the transition on another host first.
+For an installation made with the [production guide](/docs/self-hosting/production/), run all server commands from the Infra checkout in Bash. For installations predating the release overlay, keep the original configuration for backup and test the transition on another host first.
 
 ```bash
 export COMPOSE_FILE=compose/docker-compose.yml:compose/docker-compose.production.yml:compose/docker-compose.release.yml
-BASEVEO_VERSION=$(git describe --tags --exact-match --match 'v[0-9]*' HEAD) || exit 1
-export BASEVEO_VERSION
+unset BASEVEO_VERSION
+grep '^BASEVEO_VERSION=' compose/.env
 ```
 
+The last command prints the version of your install, which selects the images. If it prints nothing, your install predates this setting: read the version that runs in step 2, then add it, for example `echo BASEVEO_VERSION=v0.17.0 >> compose/.env`. Remove `BASEVEO_VERSION` from your scheduled jobs and shell profiles too: an exported value wins over the file.
 
 1. **Read the release notes** of every version between yours and the target, on the [releases of `baseveo-cli`](https://github.com/Baseveo/baseveo-cli/releases). Look for the **Breaking changes**, **Manual steps** and **Security** sections.
 2. **Check your version**: Using your own domain and the public key in `ANON_KEY`, `GET /healthz` of each service answers its version. Through the gateway: `curl -fsS https://api.example.com/auth/v1/healthz -H "apikey: $ANON_KEY"`.
@@ -37,9 +38,9 @@ read -r -p "Target release tag: " target
 git fetch --tags
 git checkout --detach "refs/tags/$target"
 export COMPOSE_FILE=compose/docker-compose.yml:compose/docker-compose.production.yml:compose/docker-compose.release.yml
-BASEVEO_VERSION=$(git describe --tags --exact-match --match 'v[0-9]*' HEAD) || exit 1
-export BASEVEO_VERSION
-test "$BASEVEO_VERSION" = "$target"
+unset BASEVEO_VERSION
+sed -i '/^BASEVEO_VERSION=/d' compose/.env
+echo "BASEVEO_VERSION=$target" >> compose/.env
 ```
 
 **From v0.11.1 or earlier**, add `COMPOSE_PROFILES=full` to `compose/.env`: Compose refuses to run until it is there. It keeps every service of your install; the smaller sets are in [Auth only](/docs/self-hosting/auth-only/choose-the-services/).
@@ -74,7 +75,7 @@ baseveo start   # pulls the images of the new version; migrations run at startup
 There are no down migrations. To return to the previous version:
 
 1. Stop application writes and retain the current volumes. Record the failure and last known working tag.
-2. Follow [Backup and restore](/docs/self-hosting/backup/) on a separate host with the earlier tag, matching configuration and pre-upgrade backup. Do not start older services against upgraded volumes.
+2. Follow [Backup and restore](/docs/self-hosting/backup/) on a separate host with the earlier tag, the same tag as `BASEVEO_VERSION` in `compose/.env`, matching configuration and pre-upgrade backup. Do not start older services against upgraded volumes.
 3. Check sign-in, MFA, policies, rows and file hashes before routing traffic to the restored host.
 
 Data written since the upgrade is lost: report the problem in the [issues](https://github.com/Baseveo) rather than going back when you can.

@@ -8,7 +8,7 @@ tableOfContents: false
 
 `compose/restore.sh` loads a backup into a stack that is stopped and has no volumes yet: a new server, or the same one after its volumes were removed. It never deletes anything itself. When the files are in an S3 bucket, read [how the steps change](/docs/self-hosting/backup/with-an-s3-bucket/#restore-in-front-of-a-bucket) first.
 
-1. **Prepare a fresh host** with the matching Infra tag and saved `compose/.env`, including every MFA key in use when the backup was taken: auth refuses to start without one, and names it. Follow [Production install](/docs/self-hosting/production/) through the environment exports. Keep the original host and volumes intact. Use an isolated test domain and test mail delivery during drills.
+1. **Prepare a fresh host** with the matching Infra tag and saved `compose/.env`, including every MFA key in use when the backup was taken: auth refuses to start without one, and names it. Check that `BASEVEO_VERSION` in this file is the tag you checked out. Follow [Get the release](/docs/self-hosting/production/#get-the-release) for the checkout and `COMPOSE_FILE`. Keep the original host and volumes intact. Use an isolated test domain and test mail delivery during drills.
 2. **Prepare the images** without starting the application. Check the Docker context and directory. The target must have no project containers or existing data volumes. Run the read-only check and compare the project and both volume names with your intended destination. An exported `COMPOSE_PROJECT_NAME` overrides the value in `compose/.env`, and an explicit volume name can be independent of the project. Avoid printing the full Compose configuration because it contains secrets.
    ```bash
    compose/restore.sh --check backups/20261210T030000Z

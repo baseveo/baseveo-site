@@ -14,9 +14,9 @@ read -r -p "Target release tag: " target
 git fetch --tags
 git checkout --detach "refs/tags/$target"
 export COMPOSE_FILE=compose/docker-compose.yml:compose/docker-compose.production.yml:compose/docker-compose.release.yml
-BASEVEO_VERSION=$(git describe --tags --exact-match --match 'v[0-9]*' HEAD) || exit 1
-export BASEVEO_VERSION
-test "$BASEVEO_VERSION" = "$target"
+unset BASEVEO_VERSION
+sed -i '/^BASEVEO_VERSION=/d' compose/.env
+echo "BASEVEO_VERSION=$target" >> compose/.env
 ```
 
 **From v0.11.1 or earlier**, add `COMPOSE_PROFILES=full` to `compose/.env`: Compose refuses to run until it is there. It keeps every service of your install; the smaller sets are in [Auth only](/docs/self-hosting/auth-only/choose-the-services/).

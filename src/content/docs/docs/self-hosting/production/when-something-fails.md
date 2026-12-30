@@ -6,7 +6,7 @@ next: false
 tableOfContents: false
 ---
 
-From the Infra checkout, with the [release exports](/docs/self-hosting/production/get-the-release/) set:
+From the Infra checkout, with [`COMPOSE_FILE`](/docs/self-hosting/production/get-the-release/) set:
 
 ```bash
 docker compose ps

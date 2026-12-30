@@ -13,7 +13,7 @@ A Baseveo install keeps its data in two places that only make sense together: th
 
 ## Back up
 
-From the tagged Infra checkout with the stack running, repeat the [release exports](/docs/self-hosting/production/#get-the-release) for this shell. Scheduled jobs also need these values. Use Linux with Bash, jq, flock, cmp and sha256sum. Keep the same Docker context, working directory, Compose files and profiles throughout. Postgres must be running. For local Storage, keep its container present, even if stopped. Both mounts must be distinct local volumes managed by this Compose project. If you changed where the files are kept, run `docker compose up -d` first: the scripts stop when the Storage container does not match `compose/.env`. A profile that explicitly disables Storage can back up just Postgres if no Storage container or `storage.objects` table remains. In that case the scripts use a checksummed `storage.disabled` marker in place of `storage.tar`. Use the same mode for restore.
+From the tagged Infra checkout with the stack running, [export `COMPOSE_FILE`](/docs/self-hosting/production/#get-the-release) in this shell. Scheduled jobs also need it. Use Linux with Bash, jq, flock, cmp and sha256sum. Keep the same Docker context, working directory, Compose files and profiles throughout. Postgres must be running. For local Storage, keep its container present, even if stopped. Both mounts must be distinct local volumes managed by this Compose project. If you changed where the files are kept, run `docker compose up -d` first: the scripts stop when the Storage container does not match `compose/.env`. A profile that explicitly disables Storage can back up just Postgres if no Storage container or `storage.objects` table remains. In that case the scripts use a checksummed `storage.disabled` marker in place of `storage.tar`. Use the same mode for restore.
 
 ```bash
 compose/backup.sh
@@ -39,7 +39,7 @@ A backup that stays on the server is lost with it. Schedule the script, and copy
 
 ```bash
 # crontab -e of the account that runs Baseveo
-0 3 * * * cd /srv/baseveo/baseveo-infra && export COMPOSE_FILE=compose/docker-compose.yml:compose/docker-compose.production.yml:compose/docker-compose.release.yml && BASEVEO_VERSION=$(git describe --tags --exact-match --match 'v[0-9]*' HEAD) && export BASEVEO_VERSION && mkdir -p backups && compose/backup.sh >>backups/backup.log 2>&1
+0 3 * * * cd /srv/baseveo/baseveo-infra && export COMPOSE_FILE=compose/docker-compose.yml:compose/docker-compose.production.yml:compose/docker-compose.release.yml && mkdir -p backups && compose/backup.sh >>backups/backup.log 2>&1
 ```
 
 then copy `backups/` off the server with your tool of choice, after the backup.
@@ -58,7 +58,7 @@ then copy `backups/` off the server with your tool of choice, after the backup.
 
 `compose/restore.sh` loads a backup into a stack that is stopped and has no volumes yet: a new server, or the same one after its volumes were removed. It never deletes anything itself. When the files are in an S3 bucket, read [how the steps change](#restore-in-front-of-a-bucket) first.
 
-1. **Prepare a fresh host** with the matching Infra tag and saved `compose/.env`, including every MFA key in use when the backup was taken: auth refuses to start without one, and names it. Follow [Production install](/docs/self-hosting/production/) through the environment exports. Keep the original host and volumes intact. Use an isolated test domain and test mail delivery during drills.
+1. **Prepare a fresh host** with the matching Infra tag and saved `compose/.env`, including every MFA key in use when the backup was taken: auth refuses to start without one, and names it. Check that `BASEVEO_VERSION` in this file is the tag you checked out. Follow [Get the release](/docs/self-hosting/production/#get-the-release) for the checkout and `COMPOSE_FILE`. Keep the original host and volumes intact. Use an isolated test domain and test mail delivery during drills.
 2. **Prepare the images** without starting the application. Check the Docker context and directory. The target must have no project containers or existing data volumes. Run the read-only check and compare the project and both volume names with your intended destination. An exported `COMPOSE_PROJECT_NAME` overrides the value in `compose/.env`, and an explicit volume name can be independent of the project. Avoid printing the full Compose configuration because it contains secrets.
    ```bash
    compose/restore.sh --check backups/20261210T030000Z
