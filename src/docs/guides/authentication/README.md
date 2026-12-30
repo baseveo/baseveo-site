@@ -2,7 +2,7 @@
 
 Sign people in with a password, a link sent by email or their Google account, keep their session in the browser, then ask for a second factor.
 
-The examples are modules of one TypeScript application, without a framework: call their functions from your own forms and buttons. Tested with Vite 8.4 and `@baseveo/baseveo-js` 0.5.
+The examples are modules of one TypeScript application, without a framework: call their functions from your own forms and buttons. Tested with Vite 8.4 and `@baseveo/baseveo-js` 0.6.
 
 What each part needs:
 

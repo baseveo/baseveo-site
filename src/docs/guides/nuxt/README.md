@@ -1,6 +1,6 @@
 # Nuxt
 
-Build a private todo list with Nitro routes: the server renders the rows of the signed-in user, and the browser never receives a token. Tested with Nuxt 4.7, Vue 3.5 and `@baseveo/ssr` 0.3.
+Build a private todo list with Nitro routes: the server renders the rows of the signed-in user, and the browser never receives a token. Tested with Nuxt 4.7, Vue 3.5 and `@baseveo/ssr` 0.6.
 
 ## Create the app
 

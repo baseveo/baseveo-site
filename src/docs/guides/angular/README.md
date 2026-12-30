@@ -1,6 +1,6 @@
 # Angular
 
-Build a private todo list that runs in the browser, with standalone components and signals. Tested with Angular 22.3 and `@baseveo/baseveo-js` 0.4.
+Build a private todo list that runs in the browser, with standalone components and signals. Tested with Angular 22.3 and `@baseveo/baseveo-js` 0.6.
 
 ## Create the app
 
@@ -195,6 +195,6 @@ npx serve --single dist/my-app/browser
 
 - On the server, add the address of the application to [`CORS_ALLOWED_ORIGINS`](/docs/self-hosting/production/browsers/). If it asks new users to confirm their address, set `SITE_URL` to the page that shows this application: the link of the email opens it.
 - Any script of the page can read `localStorage`. Load only scripts that you trust, or keep the session in a protected cookie with [server rendering](/docs/guides/server-rendering/).
-- Another open tab keeps its list after a sign-out. It notices at its first request once the access token, valid for 15 minutes, must be renewed.
+- A sign-in or a sign-out reaches the other open tabs of the application within seconds. In a browser without `BroadcastChannel`, a tab notices when it next renews its access token, 15 minutes later at most.
 
 Continue with the [JavaScript SDK](/docs/reference/js-sdk/): OAuth, password reset, files and realtime.

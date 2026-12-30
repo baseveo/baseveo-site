@@ -1,6 +1,6 @@
 # SvelteKit
 
-Build a private todo list with form actions: the server renders the rows of the signed-in user, and the browser never receives a token. Tested with SvelteKit 3.7, Svelte 5.63 and `@baseveo/ssr` 0.3.
+Build a private todo list with form actions: the server renders the rows of the signed-in user, and the browser never receives a token. Tested with SvelteKit 3.7, Svelte 5.63 and `@baseveo/ssr` 0.6.
 
 ## Create the app
 

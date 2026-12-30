@@ -1,6 +1,6 @@
 # Next.js
 
-Build a private todo list with the App Router: the server renders the rows of the signed-in user, and the browser never receives a token. Tested with Next.js 16.5, React 19.3 and `@baseveo/ssr` 0.3.
+Build a private todo list with the App Router: the server renders the rows of the signed-in user, and the browser never receives a token. Tested with Next.js 16.5, React 19.3 and `@baseveo/ssr` 0.6.
 
 ## Create the app
 

@@ -2,7 +2,7 @@
 
 Show changes as they happen: rows that someone else writes, people who are there, and messages between browsers.
 
-This guide follows the `todos` of the signed-in person, counts the visitors of a page, then opens a private room for each todo. It works on the local stack of the CLI as on a server. Tested with Vite 8.4 and `@baseveo/baseveo-js` 0.5.
+This guide follows the `todos` of the signed-in person, counts the visitors of a page, then opens a private room for each todo. It works on the local stack of the CLI as on a server. Tested with Vite 8.4 and `@baseveo/baseveo-js` 0.6.
 
 ## Follow the changes of a table
 

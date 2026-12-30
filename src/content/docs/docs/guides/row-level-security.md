@@ -10,4 +10,4 @@ guideSteps: [{"title":"How a request is checked","slug":"how-a-request-is-checke
 
 The browser talks to your database's API directly, with a key that anyone can read in your application. Postgres itself decides which rows each person gets, with policies that you write in SQL.
 
-This guide gives each person their own todos, shares some of them, and lets an administrator read them all. It works on the local stack of the CLI as on a server. Tested with Vite 8.4 and `@baseveo/baseveo-js` 0.5.
+This guide gives each person their own todos, shares some of them, and lets an administrator read them all. It works on the local stack of the CLI as on a server. Tested with Vite 8.4 and `@baseveo/baseveo-js` 0.6.
