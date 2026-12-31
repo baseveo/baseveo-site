@@ -22,7 +22,7 @@ A session ends after `SSR_SESSION_INACTIVITY` without a request, and after `SSR_
 
 `POST /internal/sessions/resolve` is that check. It needs `X-Baseveo-Internal: gateway`, which the gateway only adds to its own calls, and answers 404 `not_found` without it. The claims are those of an access token, with `credential_id` in addition, which names the credential and is not a secret. The check reads the database in one statement. When it cannot, it answers 503 `session_check_unavailable`, which says nothing about the session: the browser keeps its cookie.
 
-For a call of an edge function, the gateway asks with `"access_token": true`. The answer then also holds an access token of 5 minutes at most, which never outlives the session. The function calls the API with it as the user, and never sees the credential. Like any access token, it lasts until it expires, even if the session ends before.
+For a call of an edge function, the gateway asks with `"access_token": true`. The answer then also holds an access token of 5 minutes at most, which never outlives the session. The function calls the API with it as the user, and never sees the credential. The token has the claim `delegated`: on the routes of this service it can only read the account, and every change is refused with 403 `forbidden`, reason `delegated_token`. A session of an application never has a refresh token. Like any access token, it lasts until it expires, even if the session ends before.
 
 ## Realtime
 

@@ -17,6 +17,7 @@ The server of an application, a Next.js one for example, can act for the user of
 - **Setting it up**: give each application a name and a key, `SSR_APPLICATION_KEYS=web:<key>`, with `openssl rand -base64 48`. The key belongs on the application's server only: CORS never lets a browser send it.
 - **Replacing a key**: add the new one next to the old one (`web:<old>,web:<new>`), restart the gateway, change the application, then remove the old one. The name must not change: sessions belong to it.
 - **The check**: the gateway asks auth about the credential on every request and keeps no answer, so a session that ended is refused at once by every gateway instance. When auth does not answer within 2 seconds, the answer is 503 `session_check_unavailable`. The request is never forwarded as `anon` instead.
+- **Caches**: an answer made for a session has `Cache-Control: private, no-store`, unless the service set its own, as storage does for files.
 - **Where**: `/auth/v1`, `/rest/v1` and `/storage/v1`, with the `anon` key. Realtime takes a token of its own, from `POST /auth/v1/realtime-token`.
 - **Rate limits**: a visitor has the same limits as any client, counted by `Baseveo-Client-IP`. Without that header, only the limits of the application apply. Every other client's `Baseveo-Client-IP` is ignored.
 

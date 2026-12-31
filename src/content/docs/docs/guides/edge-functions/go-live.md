@@ -22,4 +22,5 @@ The command shows what will change and asks before it deploys. A version that do
 - Read the list of `public` functions that the command prints. Each must check a signature.
 - Sign in as two users, and compare what each one gets.
 - Allow the address of your application in `CORS_ALLOWED_ORIGINS`, and your own request headers in `CORS_ALLOWED_HEADERS`.
-- List the hosts that functions may reach in `FUNCTIONS_ALLOWED_HOSTS`, if you know them all.
+- List the hosts that functions may reach in `FUNCTIONS_ALLOWED_HOSTS`, if you know them all, those of `tcp` included.
+- Close every port that only the firewall of your hosting provider closes: functions reach the public address of the server.

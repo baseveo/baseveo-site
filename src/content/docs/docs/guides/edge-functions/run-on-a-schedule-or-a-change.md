@@ -37,3 +37,5 @@ SELECT baseveo_functions.call('welcome', '{"todo": 12}', now() + interval '1 day
 ```
 
 These calls have no user. A function that changes the table that called it starts again without end: add a `WHEN` condition to the trigger.
+
+A migration cannot create its own cast to `json` or `jsonb`: writing the row would run it with the rights of the service.
