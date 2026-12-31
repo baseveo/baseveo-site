@@ -10,7 +10,8 @@ tableOfContents: false
 
 ```vue title="app/app.vue"
 <script setup lang="ts">
-const { data, error, refresh } = await useFetch('/api/todos');
+// Without retry: false, Nuxt asks a second time after a 503, and an outage takes twice as long to show.
+const { data, error, refresh } = await useFetch('/api/todos', { retry: false });
 if (error.value) {
   throw createError({ statusCode: 503, message: 'Try again in a moment', fatal: true });
 }
