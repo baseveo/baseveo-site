@@ -6,7 +6,7 @@ next: false
 tableOfContents: false
 ---
 
-For a short task, answer first and finish afterwards with `waitUntil`. If the server stops suddenly, the task is lost.
+For a short task, answer first and finish afterwards with `waitUntil`. If the server stops suddenly, the task is lost. Without `waitUntil`, the work stops about a second after the answer.
 
 ```ts title="baseveo/functions/visit/index.ts"
 import type { FunctionContext } from '../_shared/baseveo.ts';

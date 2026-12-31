@@ -133,7 +133,7 @@ Set `STRIPE_KEY` and `STRIPE_WEBHOOK_SECRET` as [secrets](#keep-a-secret) before
 
 ## Work after the answer
 
-For a short task, answer first and finish afterwards with `waitUntil`. If the server stops suddenly, the task is lost.
+For a short task, answer first and finish afterwards with `waitUntil`. If the server stops suddenly, the task is lost. Without `waitUntil`, the work stops about a second after the answer.
 
 ```ts title="baseveo/functions/visit/index.ts"
 import type { FunctionContext } from '../_shared/baseveo.ts';
@@ -192,6 +192,8 @@ SELECT baseveo_functions.call('welcome', '{"todo": 12}', now() + interval '1 day
 
 These calls have no user. A function that changes the table that called it starts again without end: add a `WHEN` condition to the trigger.
 
+A migration cannot create its own cast to `json` or `jsonb`: writing the row would run it with the rights of the service.
+
 ## Stream an answer
 
 Return a `ReadableStream`: each part is sent as soon as it is ready.
@@ -237,7 +239,8 @@ The command shows what will change and asks before it deploys. A version that do
 - Read the list of `public` functions that the command prints. Each must check a signature.
 - Sign in as two users, and compare what each one gets.
 - Allow the address of your application in `CORS_ALLOWED_ORIGINS`, and your own request headers in `CORS_ALLOWED_HEADERS`.
-- List the hosts that functions may reach in `FUNCTIONS_ALLOWED_HOSTS`, if you know them all.
+- List the hosts that functions may reach in `FUNCTIONS_ALLOWED_HOSTS`, if you know them all, those of `tcp` included.
+- Close every port that only the firewall of your hosting provider closes: functions reach the public address of the server.
 
 ## Deploy from Git
 
