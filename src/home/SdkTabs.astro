@@ -3,30 +3,36 @@ import { sdkSamples } from './samples';
 import { highlight } from './highlight';
 import { documentationOnline } from './launch';
 import Icon from './Icon.astro';
+import type { Texts } from './texts/en';
+
+interface Props {
+  t: Texts;
+}
+const { t } = Astro.props;
 ---
 
-<article class="editor" aria-label="SDK examples">
-  <div class="tabs" role="group" aria-label="Choose an example">
-    {sdkSamples.map(({ icon, label }, i) => (
+<article class="editor" aria-label={t.sdk.examples}>
+  <div class="tabs" role="group" aria-label={t.sdk.choose}>
+    {sdkSamples.map(({ id, icon }, i) => (
       <button aria-pressed={i === 0} aria-controls={'example-' + i}>
         <Icon name={icon} />
-        {label}
+        {t.sdk.tabs[id]}
       </button>
     ))}
   </div>
-  {sdkSamples.map(({ label, code, title, href }, i) => (
+  {sdkSamples.map(({ id, code, href }, i) => (
     <div class="snippet" id={'example-' + i} hidden={i !== 0} data-query={i === 0 ? '' : undefined}>
       <div class="bar">
-        {label === 'SSR' ? 'Terminal' : 'app.ts'}
-        <button aria-label="Copy example">
+        {id === 'ssr' ? t.sdk.terminal : 'app.ts'}
+        <button aria-label={t.sdk.copy}>
           <Icon name="copy" />
         </button>
         <span role="status"></span>
       </div>
       <pre><code set:html={highlight(code)} /></pre>
-      {i === 0 && <div class="result" aria-live="polite"></div>}
+      {i === 0 && <div class="result" aria-live="polite" data-text={t.playground.returned}></div>}
       <a href={documentationOnline ? href : '#product'}>
-        {title} <Icon name="arrow-up-right" />
+        {t.sdk.links[id]} <Icon name="arrow-up-right" />
       </a>
     </div>
   ))}

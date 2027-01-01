@@ -4,28 +4,46 @@ import './home.css';
 import Icon from './Icon.astro';
 import logoDark from '../assets/logo-dark.svg';
 import logoLight from '../assets/logo-light.svg';
+import { homes, storageKey, texts, withLanguage, type Language } from './language';
 import { links, repositoriesOpen, documentationOnline } from './launch';
 import SdkTabs from './SdkTabs.astro';
 import Cloud from './Cloud.astro';
 import Playground from './Playground.astro';
-const title = 'Baseveo — A complete Postgres backend';
-const description = `A Postgres backend built in France with auth, REST, realtime and file storage. ${repositoriesOpen ? 'Self-host under Apache-2.0.' : 'Open source release coming soon.'}`;
-const canonical = new URL('/', Astro.site).href;
+
+interface Props {
+  language: Language;
+}
+const { language } = Astro.props;
+const t = texts[language];
+const other = language === 'en' ? 'fr' : 'en';
+const address = (of: Language) => new URL(homes[of], Astro.site).href;
+const canonical = address(language);
+
+// Only `/` redirects: an address that names its language keeps it. Coming from the French page means
+// that English was just picked, even where the browser stores nothing.
+const redirect = withLanguage(`if (language === 'fr' && document.referrer.split("?")[0] !== location.origin + ${JSON.stringify(homes.fr)}) {
+    location.replace(${JSON.stringify(homes.fr)} + location.search + location.hash);
+  }`);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={language}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
+    <title>{t.title}</title>
+    {language === 'en' && <script is:inline set:html={redirect} />}
+    <meta name="description" content={t.description} />
     <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={address('en')} />
+    <link rel="alternate" hreflang="fr" href={address('fr')} />
+    <link rel="alternate" hreflang="x-default" href={address('en')} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
+    <meta property="og:title" content={t.title} />
+    <meta property="og:description" content={t.description} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={language === 'fr' ? 'fr_FR' : 'en_US'} />
     <meta name="theme-color" content="#FFFFFF" />
     <script is:inline>
       try {
@@ -40,26 +58,26 @@ const canonical = new URL('/', Astro.site).href;
       }
     </script>
   </head>
-  <body id="top">
+  <body id="top" data-copied={t.copied} data-copy-selected={t.copySelected}>
     <a class="skip" href="#main">
-      Skip to content
+      {t.skip}
     </a>
 
     <header>
       <div class="wrap">
-        <a class="brand" href="/">
+        <a class="brand" href={homes[language]}>
           <img class="night-logo" src={logoDark.src} alt="Baseveo" width="138" height="40" />
           <img class="day-logo" src={logoLight.src} alt="Baseveo" width="138" height="40" />
         </a>
-        <nav id="nav" aria-label="Main">
-          <a href="#studio">Playground</a>
+        <nav id="nav" aria-label={t.nav.label}>
+          <a href="#studio">{t.nav.playground}</a>
           <a href="#hosting">
-            Cloud <i></i>
+            {t.nav.cloud} <i></i>
           </a>
-          <a href="#sdk">SDK</a>
-          <a href="#agents">Agents</a>
+          <a href="#sdk">{t.nav.sdk}</a>
+          <a href="#agents">{t.nav.agents}</a>
           <a href={documentationOnline ? links.docs : '#questions'}>
-            Docs
+            {t.nav.docs}
             <Icon name="arrow-up-right" />
           </a>
         </nav>
@@ -69,13 +87,16 @@ const canonical = new URL('/', Astro.site).href;
           </a>
         )}
         <a class="btn navbtn" href={documentationOnline ? links.gettingStarted : '#studio'}>
-          Get started
+          {t.nav.start}
           <Icon name="arrow-right" />
         </a>
-        <button class="theme" aria-label="Night mode" title="Night mode" hidden>
+        <a class="language" href={homes[other]} hreflang={other} lang={other} data-key={storageKey} aria-label={other === 'fr' ? 'Français' : 'English'}>
+          {other.toUpperCase()}
+        </a>
+        <button class="theme" aria-label={t.nav.night} title={t.nav.night} hidden>
           <Icon name="moon" />
         </button>
-        <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav">
+        <button class="menu" aria-label={t.nav.menu} aria-expanded="false" aria-controls="nav">
           <Icon name="menu" />
         </button>
       </div>
@@ -86,30 +107,29 @@ const canonical = new URL('/', Astro.site).href;
           <div class="intro">
             <a class="label" href="#hosting">
               <Icon name="cloud" />
-              Baseveo Cloud <small>Coming soon</small>
+              Baseveo Cloud <small>{t.comingSoon}</small>
               <Icon name="chevron-right" />
             </a>
             <h1>
-              Your backend.
+              {t.hero.title}
               <br />
-              <em>Our cloud.</em>
+              <em>{t.hero.emphasis}</em>
             </h1>
             <p>
-              {repositoriesOpen ? 'An open-source' : 'A'} Postgres backend with auth, REST, realtime and
-              storage. Managed hosting in France is coming soon.
+              {t.hero.text}
             </p>
             <div class="actions">
               <a class="btn primary" href="#hosting">
-                Explore Cloud
+                {t.hero.cloud}
                 <Icon name="arrow-right" />
               </a>
               <a class="btn outline" href="#studio">
                 <Icon name="play" />
-                Try the demo
+                {t.hero.demo}
               </a>
             </div>
             <div class="origin">
-              <i class="flag"></i> Built in France <span></span>
+              <i class="flag"></i> {t.hero.origin} <span></span>
               <Icon name="scale" />
               Apache 2.0
             </div>
@@ -120,7 +140,7 @@ const canonical = new URL('/', Astro.site).href;
         <aside class="frameworks">
           <div class="wrap">
             <a class="ssr" href="/docs/guides/server-rendering/">
-              SSR guides
+              {t.frameworks}
               <Icon name="arrow-right" />
             </a>
             <a href="/docs/guides/nextjs/">
@@ -142,179 +162,137 @@ const canonical = new URL('/', Astro.site).href;
           </div>
         </aside>
       )}
-      <Playground />
+      <Playground t={t} />
       <div class="night">
         <section class="wrap split block" id="sdk">
           <div>
-            <small>TypeScript SDK</small>
+            <small>{t.sdk.label}</small>
             <h2>
-              One client.
+              {t.sdk.title}
               <br />
-              <em>Five examples.</em>
+              <em>{t.sdk.emphasis}</em>
             </h2>
             <p>
-              The same query runs for both users. Postgres decides which rows to return. Explore the SDK or
-              set up server rendering with @baseveo/ssr.
+              {t.sdk.text}
             </p>
             <a class="link" href={documentationOnline ? links.sdk : '#product'}>
-              Read the SDK docs
+              {t.sdk.link}
               <Icon name="arrow-up-right" />
             </a>
           </div>
-          <SdkTabs />
+          <SdkTabs t={t} />
         </section>
       </div>
       <section class="wrap split block" id="agents">
         <div>
-          <small>Coding agents</small>
+          <small>{t.agents.label}</small>
           <h2>
-            Your agent writes it.
+            {t.agents.title}
             <br />
-            <em>Postgres checks it.</em>
+            <em>{t.agents.emphasis}</em>
           </h2>
           <p>
-            Baseveo comes with an MCP server for Claude Code, Codex, Cursor and others. Your agent searches the
-            docs, reads your real schema and tries its policies as any user, on your machine.
+            {t.agents.text}
           </p>
           <a class="link" href={documentationOnline ? links.agents : '#product'}>
-            Connect your agent
+            {t.agents.link}
             <Icon name="arrow-up-right" />
           </a>
         </div>
-        <article class="editor" aria-label="Connect a coding agent">
+        <article class="editor" aria-label={t.agents.example}>
           <div class="snippet">
             <div class="bar">
-              Terminal
-              <button aria-label="Copy command">
+              {t.sdk.terminal}
+              <button aria-label={t.agents.copy}>
                 <Icon name="copy" />
               </button>
               <span role="status"></span>
             </div>
             <pre><code>claude mcp add --scope project baseveo -- npx baseveo mcp</code></pre>
             <p class="asked">
-              <b>You</b> Can Sam change Alice’s task?
+              <b>{t.agents.you}</b> {t.agents.question}
               <br />
-              <b>Agent</b> No. As Sam, the same update returns <code>UPDATE 0</code>: the policy hides the row.
+              <b>{t.agents.agent}</b> {t.agents.answerBefore} <code>UPDATE 0</code>{t.agents.answerAfter}
             </p>
           </div>
         </article>
       </section>
       <section class="wrap block" id="product">
-        <small>Platform</small>
+        <small>{t.platform.label}</small>
         <h2>
-          One database. <em>One set of rules.</em>
+          {t.platform.title} <em>{t.platform.emphasis}</em>
         </h2>
-        <p>Postgres checks permissions on API requests, file access and live row changes.</p>
+        <p>{t.platform.text}</p>
         <div class="cards">
           <a href={documentationOnline ? links.rest : '#sdk'}>
             <Icon name="database" />
             <h3>
-              Database
+              {t.platform.database}
               <Icon name="arrow-up-right" />
             </h3>
-            <p>Query tables and views, call SQL functions and generate Zod schemas for typed results.</p>
+            <p>{t.platform.databaseText}</p>
           </a>
           <a href={documentationOnline ? links.auth : '#sdk'}>
             <Icon name="fingerprint" />
             <h3>
-              Auth
+              {t.platform.auth}
               <Icon name="arrow-up-right" />
             </h3>
-            <p>Use passwords, magic links, OAuth or one-time codes. Add a second factor with TOTP.</p>
+            <p>{t.platform.authText}</p>
           </a>
           <a href={documentationOnline ? links.realtime : '#sdk'}>
             <Icon name="radio" />
             <h3>
-              Realtime
+              {t.platform.realtime}
               <Icon name="arrow-up-right" />
             </h3>
-            <p>Stream row changes over WebSocket. Postgres checks what each subscriber can read.</p>
+            <p>{t.platform.realtimeText}</p>
           </a>
           <a href={documentationOnline ? links.storage : '#sdk'}>
             <Icon name="folder-open" />
             <h3>
-              Storage
+              {t.platform.storage}
               <Icon name="arrow-up-right" />
             </h3>
-            <p>Control access to files through Postgres policies and share them with expiring links.</p>
+            <p>{t.platform.storageText}</p>
           </a>
         </div>
         <a class="edge" href={documentationOnline ? links.functions : '#sdk'}>
           <Icon name="blocks" />
-          Edge Functions <small>Your TypeScript, in a sandbox of your server</small>
+          {t.platform.functions} <small>{t.platform.functionsText}</small>
         </a>
       </section>
 
-      <Cloud />
+      <Cloud t={t} />
       <section class="wrap block" id="questions">
-        <h2>Common questions</h2>
-        <details>
-          <summary>
-            When will Baseveo Cloud launch?
-            <Icon name="plus" />
-          </summary>
-          <p>There’s no confirmed launch date or pricing yet. We’ll announce availability on baseveo.com.</p>
-        </details>
-        <details>
-          <summary>
-            Is the whole stack open source?
-            <Icon name="plus" />
-          </summary>
-          <p>
-            {repositoriesOpen
-              ? 'Yes. The services, Studio, CLI and SDK are available under Apache 2.0.'
-              : 'The open source release is coming soon.'}{' '}
-            You can run them on your own infrastructure.
-          </p>
-        </details>
-        <details>
-          <summary>
-            Can I use Baseveo with server rendering?
-            <Icon name="plus" />
-          </summary>
-          <p>
-            Yes. Use @baseveo/ssr with Next.js, Nuxt, SvelteKit or TanStack Start. The framework guides
-            require Baseveo v0.13.0 or later.
-          </p>
-        </details>
-        <details>
-          <summary>
-            How stable are the APIs?
-            <Icon name="plus" />
-          </summary>
-          <p>
-            Baseveo is in public alpha. Before 1.0, releases can include breaking changes. Check the release
-            notes before upgrading.
-          </p>
-        </details>
-        <details>
-          <summary>
-            What do I need to start locally?
-            <Icon name="plus" />
-          </summary>
-          <p>
-            Install Docker with Compose and the Baseveo CLI. Run baseveo init and baseveo start from your
-            project directory.
-          </p>
-        </details>
+        <h2>{t.questions.title}</h2>
+        {t.questions.list.map(({ question, answer }) => (
+          <details>
+            <summary>
+              {question}
+              <Icon name="plus" />
+            </summary>
+            <p>{answer}</p>
+          </details>
+        ))}
       </section>
       <div class="end" id="local">
-        <h2>Build your first table.</h2>
+        <h2>{t.end.title}</h2>
         <a class="btn primary" href={documentationOnline ? links.gettingStarted : '#studio'}>
-          Start locally
+          {t.end.start}
           <Icon name="arrow-right" />
         </a>
       </div>
     </main>
     <footer class="wrap">
-      <a class="brand" href="/">
+      <a class="brand" href={homes[language]}>
         <img class="night-logo" src={logoDark.src} alt="Baseveo" width="138" height="40" />
         <img class="day-logo" src={logoLight.src} alt="Baseveo" width="138" height="40" />
       </a>
-      <a href={documentationOnline ? links.docs : '#questions'}>Documentation</a>
+      <a href={documentationOnline ? links.docs : '#questions'}>{t.footer.docs}</a>
       {repositoriesOpen && <a href={links.github}>GitHub</a>}
-      <a href="#questions">FAQ</a>
-      <a href="#top">Back to top ↑</a>
+      <a href="#questions">{t.footer.faq}</a>
+      <a href="#top">{t.footer.top}</a>
     </footer>
 
     <script src="./home.ts"></script>

@@ -5,6 +5,15 @@
 import '@fontsource-variable/bricolage-grotesque/opsz.css';
 import '@fontsource-variable/inter';
 import logoLight from '../assets/logo-light.svg';
+import { homes, texts, withLanguage, type Language } from '../home/language';
+
+// Caddy serves this one file for every missing page: the address chooses the language, then the visitor.
+// Without JavaScript, both languages show.
+const languages = Object.keys(texts) as Language[];
+const choose = withLanguage(`const shown = location.pathname.startsWith(${JSON.stringify(homes.fr)}) ? 'fr' : location.pathname.startsWith('/docs/') ? 'en' : language;
+  document.documentElement.lang = shown;
+  document.documentElement.dataset.only = shown;
+  document.title = ${JSON.stringify(Object.fromEntries(languages.map((l) => [l, texts[l].notFound.page + ' · Baseveo'])))}[shown];`);
 ---
 
 <!doctype html>
@@ -12,17 +21,22 @@ import logoLight from '../assets/logo-light.svg';
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Page not found · Baseveo</title>
+    <title>{texts.en.notFound.page} · Baseveo</title>
+    <script is:inline set:html={choose} />
     <meta name="robots" content="noindex" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#F7F8F5" />
   </head>
   <body>
     <main>
-      <a href="/"><img src={logoLight.src} alt="Baseveo" width="118" height="34" /></a>
-      <h1>This page does not exist.</h1>
-      <p>The address may be mistyped, or the page may not be online yet.</p>
-      <a class="home" href="/">Back to the home page</a>
+      <img src={logoLight.src} alt="Baseveo" width="118" height="34" />
+      {languages.map((language) => (
+        <section lang={language}>
+          <h1>{texts[language].notFound.title}</h1>
+          <p>{texts[language].notFound.text}</p>
+          <a class="home" href={homes[language]}>{texts[language].notFound.home}</a>
+        </section>
+      ))}
     </main>
   </body>
 </html>
@@ -54,6 +68,11 @@ import logoLight from '../assets/logo-light.svg';
   p {
     margin: 0 0 2rem;
     color: #3d4d58;
+  }
+
+  :global([data-only='en']) section[lang='fr'],
+  :global([data-only='fr']) section[lang='en'] {
+    display: none;
   }
 
   .home {
