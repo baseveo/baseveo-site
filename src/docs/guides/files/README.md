@@ -2,7 +2,7 @@
 
 Files live in buckets. Policies on the table `storage.objects` decide who reads and writes each one, as for the rows of your tables.
 
-This guide keeps each person's attachments private, and publishes their picture. It works on the local stack of the CLI as on a server. Tested with Vite 8.4 and `@baseveo/baseveo-js` 0.6.
+This guide keeps each person's attachments private, and publishes their picture. It works on the local stack of the CLI as on a server. Tested with Vite 8.4 and `@baseveo/baseveo-js` 0.7.
 
 ## Create the buckets
 
