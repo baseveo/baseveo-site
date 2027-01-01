@@ -34,6 +34,15 @@ theme.onclick = () => {
   }
 };
 
+const language = document.querySelector<HTMLAnchorElement>('.language')!;
+language.addEventListener('click', () => {
+  try {
+    localStorage.setItem(language.dataset.key!, language.hreflang);
+  } catch {
+    /* Storage is optional. */
+  }
+});
+
 const tabs = document.querySelectorAll<HTMLButtonElement>('.tabs button');
 function selectExample(selected: HTMLButtonElement) {
   for (const tab of tabs) {
@@ -51,10 +60,10 @@ document.querySelectorAll<HTMLElement>('.snippet').forEach((panel) => {
   button.onclick = async () => {
     try {
       await navigator.clipboard.writeText(code.textContent ?? '');
-      status.textContent = 'Copied';
+      status.textContent = document.body.dataset.copied!;
     } catch {
       window.getSelection()?.selectAllChildren(code);
-      status.textContent = 'Copy selected text';
+      status.textContent = document.body.dataset.copySelected!;
     }
     window.setTimeout(() => {
       status.textContent = '';
@@ -73,9 +82,12 @@ function showTasks() {
   for (const row of rows) {
     row.hidden = !visible.some((task) => task.owner === row.dataset.owner);
   }
-  document.querySelector('.demo p')!.textContent =
-    `${count} of ${rows.length} rows visible to ${user} · Simulated data`;
-  document.querySelector('.result')!.textContent = `// Demo · ${user} · ${count} rows returned`;
+  const fill = (panel: HTMLElement) =>
+    panel.dataset.text!.replace('{count}', String(count)).replace('{total}', String(rows.length)).replace('{user}', user);
+  const summary = document.querySelector<HTMLElement>('.demo p')!;
+  summary.textContent = fill(summary);
+  const result = document.querySelector<HTMLElement>('.result')!;
+  result.textContent = `// ${fill(result)}`;
 }
 users.forEach(
   (button) =>

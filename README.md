@@ -2,7 +2,8 @@
 
 The public website of [Baseveo](https://github.com/Baseveo), at `baseveo.com`: a home page, and the documentation under `/docs`, built with [Starlight](https://starlight.astro.build/).
 
-- `src/home/`: the home page. `launch.ts` holds `repositoriesOpen`, `documentationOnline` and `publicRepositories`: the home page links to the documentation while it is online, and speaks of the open source release as coming until the repositories open.
+- `src/home/`: the home page. `launch.ts` holds `repositoriesOpen`, `documentationOnline` and `publicRepositories`: the home page links to the documentation while it is online, and to GitHub once the repositories are open.
+- `src/home/texts/`: the texts of the home page and of the not-found page, one dictionary per language. English is at `/` and French at `/fr/`; `pnpm check` fails when a text is missing in one of them. On a visit to `/`, `language.ts` sends a browser in French to `/fr/`, unless the visitor picked a language with the switch. `node scripts/check-languages.mjs <address> <chromium>` checks it in a browser.
 - `src/docs/`: what the documentation adds to Starlight. Every link to a Baseveo repository that is not in `publicRepositories`, and to the organization page while that list is empty, loses its target and is shown as disabled text; the "Edit page" link and the GitHub icon follow the same rule.
 - `src/content/docs/docs/` contains the documentation indexes and generated chapters served under `/docs`.
 - Reference pages come from the README of each repository, which stays the reference next to its code: `scripts/sync-readmes.mjs` turns them into pages. While the repositories are private, CI cannot read them, so the generated pages are committed: regenerate them with `pnpm sync .. --strict`, every repository checked out next to this one on `main`, and commit the result.

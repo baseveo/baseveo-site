@@ -3,6 +3,12 @@ import Icon from './Icon.astro';
 import { france } from './france';
 import symbol from '../assets/symbol.svg';
 import { links, documentationOnline } from './launch';
+import type { Texts } from './texts/en';
+
+interface Props {
+  t: Texts;
+}
+const { t } = Astro.props;
 ---
 
 <section class="hosting" id="hosting">
@@ -10,22 +16,21 @@ import { links, documentationOnline } from './launch';
     <div>
       <div class="label">
         <Icon name="cloud" />
-        Baseveo Cloud <small>Coming soon</small>
+        Baseveo Cloud <small>{t.comingSoon}</small>
       </div>
       <h2>
-        Your stack, managed <em>in France.</em>
+        {t.cloud.title} <em>{t.cloud.emphasis}</em>
       </h2>
       <p>
-        We plan to host Baseveo in France and take care of installation and upgrades. Cloud sign-ups aren’t
-        open yet.
+        {t.cloud.text}
       </p>
       <div class="actions">
         <a class="btn primary" href={documentationOnline ? links.gettingStarted : '#studio'}>
-          Start locally
+          {t.cloud.start}
           <Icon name="arrow-right" />
         </a>
         <a href="#questions">
-          Cloud FAQ
+          {t.cloud.faq}
           <Icon name="arrow-right" />
         </a>
       </div>
@@ -49,14 +54,13 @@ import { links, documentationOnline } from './launch';
   <article class="wrap">
     <Icon name="hard-drive" />
     <div>
-      <h3>Self-host today</h3>
+      <h3>{t.cloud.selfHost}</h3>
       <p>
-        Run Postgres, Studio and the services on your Linux server with Docker Compose. You control backups
-        and upgrades.
+        {t.cloud.selfHostText}
       </p>
     </div>
     <a class="btn navbtn" href={documentationOnline ? links.selfHosting : '#questions'}>
-      Self-hosting guide
+      {t.cloud.guide}
       <Icon name="arrow-up-right" />
     </a>
   </article>

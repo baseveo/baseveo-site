@@ -1,33 +1,38 @@
 ---
 import { tasks, users } from './tasks';
 import Icon from './Icon.astro';
+import type { Texts } from './texts/en';
+
+interface Props {
+  t: Texts;
+}
+const { t } = Astro.props;
 ---
 
 <section class="wrap split block" id="studio">
   <div>
-    <small>Interactive playground</small>
+    <small>{t.playground.label}</small>
     <h2>
-      Same table.
+      {t.playground.title}
       <br />
-      <em>Different views.</em>
+      <em>{t.playground.emphasis}</em>
     </h2>
     <p>
-      Switch between Alice and Sam. With row-level security, Postgres can limit each person to their own
-      tasks. Turn off the simulated policy to see every row.
+      {t.playground.text}
     </p>
     <a class="link demo-query" href="#sdk">
-      See the query
+      {t.playground.query}
       <Icon name="arrow-down" />
     </a>
   </div>
   <article class="demo">
     <div class="bar">
       <Icon name="panels-top-left" />
-      Task viewer <small>Interactive demo</small>
+      {t.playground.viewer} <small>{t.playground.badge}</small>
     </div>
     <div class="inside">
       <div class="switch">
-        <b>View as</b>
+        <b>{t.playground.viewAs}</b>
         {users.map((user, index) => (
           <button data-user={user} aria-pressed={index === 0}>
             {user}
@@ -36,20 +41,20 @@ import Icon from './Icon.astro';
       </div>
       <div class="table">
         <div>
-          Task <span>Owner</span>
+          {t.playground.task} <span>{t.playground.owner}</span>
         </div>
-        {tasks.map(({ title, owner }) => (
+        {tasks.map(({ id, owner }) => (
           <div data-owner={owner} hidden={owner !== users[0]}>
             <Icon name="circle-check" />
-            {title}
+            {t.playground.tasks[id]}
             <span>{owner}</span>
           </div>
         ))}
       </div>
       <label>
-        <input type="checkbox" checked /> Simulate an owner-only policy
+        <input type="checkbox" checked /> {t.playground.policy}
       </label>
-      <p aria-live="polite"></p>
+      <p aria-live="polite" data-text={t.playground.visible}></p>
     </div>
   </article>
 </section>
