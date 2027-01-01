@@ -2,6 +2,7 @@
 import '../theme.css';
 import './home.css';
 import Icon from './Icon.astro';
+import ThemeScript from './ThemeScript.astro';
 import logoDark from '../assets/logo-dark.svg';
 import logoLight from '../assets/logo-light.svg';
 import { homes, storageKey, texts, withLanguage, type Language } from './language';
@@ -44,18 +45,7 @@ const redirect = withLanguage(`if (language === 'fr' && document.referrer.split(
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content={language === 'fr' ? 'fr_FR' : 'en_US'} />
     <meta name="theme-color" content="#FFFFFF" />
-    <script is:inline>
-      try {
-        const preference =
-          localStorage.getItem('starlight-theme') ??
-          (localStorage.getItem('baseveo-theme') === 'night' ? 'dark' : '');
-        if (preference === 'dark' || (!preference && matchMedia('(prefers-color-scheme: dark)').matches)) {
-          document.documentElement.dataset.night = '';
-        }
-      } catch {
-        /* Storage is optional. */
-      }
-    </script>
+    <ThemeScript />
   </head>
   <body id="top" data-copied={t.copied} data-copy-selected={t.copySelected}>
     <a class="skip" href="#main">
@@ -289,6 +279,8 @@ const redirect = withLanguage(`if (language === 'fr' && document.referrer.split(
       <a href={documentationOnline ? links.docs : '#questions'}>{t.footer.docs}</a>
       {repositoriesOpen && <a href={links.github}>GitHub</a>}
       <a href="#questions">{t.footer.faq}</a>
+      <a href={homes[language] + 'legal/'}>{t.footer.legal}</a>
+      <a href={homes[language] + 'privacy/'}>{t.footer.privacy}</a>
       <a href="#top">{t.footer.top}</a>
     </footer>
 

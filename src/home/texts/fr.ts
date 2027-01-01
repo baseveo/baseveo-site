@@ -112,7 +112,7 @@ export const fr: Texts = {
     ],
   },
   end: { title: 'Créez votre première table.', start: 'Démarrer en local' },
-  footer: { docs: 'Documentation', faq: 'FAQ', top: 'Haut de page ↑' },
+  footer: { docs: 'Documentation', faq: 'FAQ', top: 'Haut de page ↑', home: 'Accueil', legal: 'Mentions légales', privacy: 'Confidentialité' },
   notFound: {
     page: 'Page introuvable',
     title: 'Cette page n’existe pas.',

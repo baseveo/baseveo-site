@@ -1,0 +1,67 @@
+---
+import Legal from './Legal.astro';
+import Emails from './Emails.astro';
+import { host, publishers } from './publisher';
+---
+
+<Legal
+  language="fr"
+  page="privacy"
+  title="Politique de confidentialité"
+  description="Ce que baseveo.com fait des données personnelles : ni cookie, ni mesure d’audience."
+>
+  <p>
+    <strong>Ce site n’a ni compte, ni formulaire, ni cookie, ni publicité, ni mesure d’audience.</strong> Ses pages,
+    ses polices et ses scripts viennent tous de notre propre serveur.
+  </p>
+
+  <h2>Qui est responsable</h2>
+  <p>
+    {publishers.map(({ name }) => name).join(' et ')}, qui éditent le site et décident ensemble de l’usage des données
+    personnelles. Ils figurent aussi dans les <a href="/fr/legal/">mentions légales</a>. Pour toute question sur
+    vos données, écrivez à <Emails or="ou" />.
+  </p>
+
+  <h2>Quand vous visitez le site</h2>
+  <p>
+    Votre navigateur envoie votre adresse IP à notre serveur, qui en a besoin pour répondre. Le serveur web
+    n’enregistre pas les pages que vous consultez. Pour protéger le serveur, ses journaux système enregistrent
+    l’adresse IP des connexions bloquées et des tentatives de connexion à son administration. Le système supprime automatiquement les plus anciens.
+  </p>
+  <p>
+    Nous le faisons pour faire fonctionner le site et le protéger, ce qui est notre intérêt légitime. {host.name}
+    héberge le serveur, en France, et traite ces données pour nous.
+  </p>
+
+  <h2>Ce qui reste dans votre navigateur</h2>
+  <p>
+    Votre navigateur retient les choix que vous faites sur ce site : la langue, le thème clair ou sombre, l’onglet
+    choisi dans un exemple de code et l’état du menu de la documentation. Rien de cela ne nous est envoyé. Vous pouvez
+    l’effacer dans les réglages de votre navigateur.
+  </p>
+
+  <h2>Quand vous nous écrivez</h2>
+  <p>
+    Nous utilisons votre adresse e-mail et votre message pour vous répondre, ce qui est notre intérêt légitime. Seuls les éditeurs les lisent, et Google héberge leurs boîtes aux lettres (Gmail). Google peut traiter ces données hors de l’Union européenne, notamment aux États-Unis, dans le cadre du Data Privacy Framework. Nous les supprimons
+    au plus tard un an après le dernier message.
+  </p>
+
+  <h2>Autres sites</h2>
+  <p>
+    Des liens mènent vers d’autres sites, comme GitHub, qui ont leur propre politique de confidentialité. Le script
+    d’installation, si vous le lancez, télécharge la CLI depuis GitHub, qui reçoit alors votre adresse IP.
+  </p>
+
+  <h2>Vos droits</h2>
+  <p>
+    Vous pouvez demander une copie de vos données, les faire corriger ou supprimer, limiter leur usage ou vous y
+    opposer. Écrivez à <Emails or="ou" /> : nous répondons sous un mois. Vous pouvez aussi
+    adresser une plainte à la <a href="https://www.cnil.fr/fr/plaintes">CNIL</a>.
+  </p>
+
+  <h2>Les logiciels que vous hébergez</h2>
+  <p>
+    Cette politique ne concerne que baseveo.com. Si une application utilise son propre serveur Baseveo, la personne
+    qui gère ce serveur est responsable de ses données.
+  </p>
+</Legal>

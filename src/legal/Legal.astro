@@ -1,0 +1,157 @@
+---
+// The layout of the legal notice and of the privacy policy, in the look of the home page.
+import '../theme.css';
+import logoDark from '../assets/logo-dark.svg';
+import logoLight from '../assets/logo-light.svg';
+import ThemeScript from '../home/ThemeScript.astro';
+import { homes, texts, type Language } from '../home/language';
+import { updated } from './publisher';
+
+interface Props {
+  language: Language;
+  page: 'legal' | 'privacy';
+  title: string;
+  description: string;
+}
+const { language, page, title, description } = Astro.props;
+const { footer } = texts[language];
+const other = language === 'en' ? 'fr' : 'en';
+const address = (of: Language, name: string) => homes[of] + name + '/';
+const absolute = (of: Language) => new URL(address(of, page), Astro.site).href;
+const date = updated.toLocaleDateString(language, { dateStyle: 'long', timeZone: 'UTC' }).replace(/^1 (?=\D)/, '1er ');
+---
+
+<!doctype html>
+<html lang={language}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · Baseveo</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={absolute(language)} />
+    <link rel="alternate" hreflang="en" href={absolute('en')} />
+    <link rel="alternate" hreflang="fr" href={absolute('fr')} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <ThemeScript />
+  </head>
+  <body>
+    <header>
+      <a href={homes[language]}>
+        <img class="day-logo" src={logoLight.src} alt="Baseveo" width="138" height="40" />
+        <img class="night-logo" src={logoDark.src} alt="Baseveo" width="138" height="40" />
+      </a>
+      <a href={address(other, page)} hreflang={other} lang={other} aria-label={other === 'fr' ? 'Français' : 'English'}>
+        {other.toUpperCase()}
+      </a>
+    </header>
+    <main>
+      <h1>{title}</h1>
+      <p class="updated">{language === 'fr' ? `Mise à jour le ${date}.` : `Last updated on ${date}.`}</p>
+      <slot />
+    </main>
+    <footer>
+      <a href={homes[language]}>{footer.home}</a>
+      <a href={address(language, 'legal')}>{footer.legal}</a>
+      <a href={address(language, 'privacy')}>{footer.privacy}</a>
+    </footer>
+  </body>
+</html>
+
+<style>
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink-soft);
+    font: 400 1rem/1.65 var(--body);
+  }
+
+  header,
+  main,
+  footer {
+    box-sizing: border-box;
+    width: min(89%, 44rem);
+    margin: auto;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5rem 0;
+  }
+
+  header img {
+    display: block;
+    margin-left: -4px;
+  }
+
+  header .night-logo,
+  :global([data-night]) header .day-logo {
+    display: none;
+  }
+
+  :global([data-night]) header .night-logo {
+    display: block;
+  }
+
+  h1,
+  main :global(h2) {
+    color: var(--ink);
+    font-family: var(--display);
+    line-height: 1.15;
+  }
+
+  h1 {
+    margin: 2rem 0 0.5rem;
+    font-size: clamp(2.2rem, 6vw, 3rem);
+  }
+
+  main :global(h2) {
+    margin: 2.5rem 0 0.5rem;
+    font-size: 1.4rem;
+  }
+
+  main :global(p),
+  main :global(ul) {
+    margin: 0 0 1rem;
+  }
+
+  main :global(ul) {
+    padding-left: 1.2rem;
+  }
+
+  main :global(strong) {
+    color: var(--ink);
+  }
+
+  main :global(.phone) {
+    white-space: nowrap;
+  }
+
+  .updated {
+    color: var(--ink-muted);
+  }
+
+  main :global(a),
+  header a,
+  footer a {
+    color: var(--green-text);
+    text-underline-offset: 0.2em;
+  }
+
+  a:focus-visible,
+  main :global(a:focus-visible) {
+    outline: 3px solid #009c92;
+    outline-offset: 3px;
+  }
+
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-top: 3rem;
+    padding: 1.5rem 0 4rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.9rem;
+  }
+</style>

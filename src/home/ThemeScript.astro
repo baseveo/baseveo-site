@@ -1,0 +1,16 @@
+---
+// Sets the theme before the first paint: the visitor's choice, shared with the documentation, or the system's.
+---
+
+<script is:inline>
+  try {
+    const preference =
+      localStorage.getItem('starlight-theme') ??
+      (localStorage.getItem('baseveo-theme') === 'night' ? 'dark' : '');
+    if (preference === 'dark' || (!preference && matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.dataset.night = '';
+    }
+  } catch {
+    /* Storage is optional. */
+  }
+</script>

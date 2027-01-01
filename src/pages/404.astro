@@ -35,6 +35,10 @@ const choose = withLanguage(`const shown = location.pathname.startsWith(${JSON.s
           <h1>{texts[language].notFound.title}</h1>
           <p>{texts[language].notFound.text}</p>
           <a class="home" href={homes[language]}>{texts[language].notFound.home}</a>
+          <p class="legal">
+            <a href={homes[language] + 'legal/'}>{texts[language].footer.legal}</a> ·
+            <a href={homes[language] + 'privacy/'}>{texts[language].footer.privacy}</a>
+          </p>
         </section>
       ))}
     </main>
@@ -73,6 +77,15 @@ const choose = withLanguage(`const shown = location.pathname.startsWith(${JSON.s
   :global([data-only='en']) section[lang='fr'],
   :global([data-only='fr']) section[lang='en'] {
     display: none;
+  }
+
+  .legal {
+    margin: 2.5rem 0 0;
+    font-size: 0.85rem;
+  }
+
+  .legal a {
+    color: inherit;
   }
 
   .home {

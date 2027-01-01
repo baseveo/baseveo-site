@@ -1,0 +1,11 @@
+---
+import { publishers } from './publisher';
+
+interface Props {
+  /** The word between the two addresses. */
+  or: string;
+}
+const { or } = Astro.props;
+---
+
+{publishers.map(({ email }, i) => <>{i > 0 && ` ${or} `}<a href={`mailto:${email}`}>{email}</a></>)}
