@@ -1,5 +1,3 @@
-import { visibleTasks } from './tasks';
-
 const menu = document.querySelector<HTMLButtonElement>('.menu')!;
 const nav = document.querySelector('header nav')!;
 function setMenu(open: boolean) {
@@ -51,7 +49,6 @@ function selectExample(selected: HTMLButtonElement) {
   }
 }
 tabs.forEach((tab) => (tab.onclick = () => selectExample(tab)));
-document.querySelector('.demo-query')!.addEventListener('click', () => selectExample(tabs[0]!));
 
 document.querySelectorAll<HTMLElement>('.snippet').forEach((panel) => {
   const button = panel.querySelector('button')!;
@@ -70,31 +67,3 @@ document.querySelectorAll<HTMLElement>('.snippet').forEach((panel) => {
     }, 2000);
   };
 });
-
-// Both panels simulate the same query. No app data or credentials leave the browser.
-const users = document.querySelectorAll<HTMLButtonElement>('.switch button');
-const rows = document.querySelectorAll<HTMLElement>('[data-owner]');
-const policy = document.querySelector<HTMLInputElement>('.demo input')!;
-function showTasks() {
-  const user = document.querySelector<HTMLElement>('.switch [aria-pressed=true]')!.dataset.user!;
-  const visible = visibleTasks(user, policy.checked);
-  const count = visible.length;
-  for (const row of rows) {
-    row.hidden = !visible.some((task) => task.owner === row.dataset.owner);
-  }
-  const fill = (panel: HTMLElement) =>
-    panel.dataset.text!.replace('{count}', String(count)).replace('{total}', String(rows.length)).replace('{user}', user);
-  const summary = document.querySelector<HTMLElement>('.demo p')!;
-  summary.textContent = fill(summary);
-  const result = document.querySelector<HTMLElement>('.result')!;
-  result.textContent = `// ${fill(result)}`;
-}
-users.forEach(
-  (button) =>
-    (button.onclick = () => {
-      users.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
-      showTasks();
-    }),
-);
-policy.onchange = showTasks;
-showTasks();
