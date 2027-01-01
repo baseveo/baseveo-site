@@ -17,7 +17,7 @@ The link and the code of the same email can only be used once between them; they
 
 `POST /otp` creates an account without a password for an unknown address, unless `"create_user": false`. A password sign-in to such an account fails like a wrong password; the user can choose one through `PUT /user`.
 
-When a still unconfirmed account is confirmed by a sign-in or reset email, rather than by its sign-up email, its password is erased and its sessions are revoked: someone who registered another person's address thus loses access.
+When a still unconfirmed account is confirmed by a sign-in or reset email, rather than by its sign-up email, its password is erased, its sessions are revoked and its pending email change is cancelled: someone who registered another person's address thus loses access.
 
 When SMTP is configured, confirmation is mandatory unless `EMAIL_CONFIRMATION_REQUIRED=false`: sign-up returns no session and a password sign-in to an unconfirmed account answers `email_not_confirmed`. Sign-up answers 202 with the same body whether the address is new or already taken, so accounts are not revealed; for a taken address that is not confirmed yet, a new confirmation email goes out, and a confirmed account receives nothing. Accounts created through `POST /admin/users` are confirmed automatically.
 

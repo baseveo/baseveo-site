@@ -14,4 +14,5 @@ next: false
 | `DB_SCHEMA` | | A single exposed schema, accepted instead of `DB_SCHEMAS`; giving both is an error |
 | `MAX_ROWS` | `1000` | Maximum rows per read |
 | `STATEMENT_TIMEOUT` | `10s` | Maximum duration of an SQL query |
+| `MAX_CONNECTIONS` | `16`, or the number of CPUs above 16 | Connections to Postgres that requests run on, one for each request at work; those of all the services together must stay under Postgres's `max_connections` |
 | `PORT` | `8002` | Listening port |

@@ -6,14 +6,14 @@ next: false
 tableOfContents: false
 ---
 
-The person scans a QR code with an authenticator application, then types its first code.
+The person types their password again, scans a QR code with an authenticator application, then types its first code. The password proves that the change comes from them, not from someone who found the page open.
 
 ```ts title="src/second-factor.ts"
 import { baseveo } from './baseveo';
 
 /** Starts the enrolment. Show `qrCode` in an <img>, and `secret` for those who cannot scan it. */
-export async function startEnrolment() {
-  const { data, error } = await baseveo.auth.mfa.enroll({ friendlyName: 'Phone', issuer: 'My app' });
+export async function startEnrolment(currentPassword: string) {
+  const { data, error } = await baseveo.auth.mfa.enroll({ friendlyName: 'Phone', issuer: 'My app', currentPassword });
   if (error) throw error;
   return { factorId: data.id, qrCode: data.totp.qr_code, secret: data.totp.secret };
 }
@@ -22,6 +22,7 @@ export async function startEnrolment() {
 export async function finishEnrolment(factorId: string, code: string) {
   const verified = await baseveo.auth.mfa.challengeAndVerify({ factorId, code });
   if (verified.error) throw verified.error;
+  // Within 5 minutes of that code, this needs no password.
   const { data, error } = await baseveo.auth.mfa.generateRecoveryCodes();
   if (error) throw error;
   return data.codes;
@@ -49,5 +50,7 @@ export async function enterRecoveryCode(code: string) {
   if (error) throw error;
 }
 ```
+
+Someone without a password, who signs in with Google or email links, sends `nonce` in place of `currentPassword`: the code that `baseveo.auth.reauthenticate()` emails them.
 
 **A page that asks for the code protects nothing by itself.** After the password alone, the session already works, at the level `aal1`. The policies of your tables must ask for `aal2`: see [Require a second factor](/docs/guides/row-level-security/require-a-second-factor/).

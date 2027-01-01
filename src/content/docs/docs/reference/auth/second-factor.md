@@ -7,7 +7,7 @@ next: false
 
 RFC 6238 TOTP codes (SHA-1, 6 digits, 30 seconds), those of authenticator apps. An MFA key (`MFA_ENCRYPTION_KEY` or `MFA_ENCRYPTION_KEYS`) is required; without one, the `/factors` and `/recovery-codes` routes answer 503 `mfa_disabled`.
 
-1. `POST /factors` creates an `unverified` factor and returns its secret, only once: as text (`secret`), as an `otpauth://` URI (`uri`) and as an SVG QR code to display in an `<img>` tag (`qr_code`). `issuer`, the name shown in the app, defaults to the host of `SITE_URL`.
+1. `POST /factors`, with a fresh proof (see [Profile](../profile/)), creates an `unverified` factor and returns its secret, only once: as text (`secret`), as an `otpauth://` URI (`uri`) and as an SVG QR code to display in an `<img>` tag (`qr_code`). `issuer`, the name shown in the app, defaults to the host of `SITE_URL`.
 2. `POST /factors/{id}/challenge` opens a 5-minute challenge, tied to the request's session.
 3. `POST /factors/{id}/verify` checks the code. A correct code verifies the factor if it was not verified yet, raises the session to `aal2` and returns a new session; the previous access token stays `aal1` until it expires, and a refresh keeps the level.
 
@@ -15,13 +15,15 @@ The codes of the previous and next steps are also accepted, but a code already a
 
 As soon as a factor is verified, enrolling another one or deleting one requires an `aal2` session (403 `insufficient_aal`). An administrator deletes the factor of a user who lost their device through `DELETE /admin/users/{id}/factors/{factor_id}`. An anonymous user cannot enroll a factor (403 `anonymous_user`).
 
+Without SMTP, a user who has no password (OAuth) has no proof to give for their first factor: they enroll it less than 5 minutes after a sign-in. Later, 401 `reauthentication_needed` comes without `expected`, and its message asks for a new sign-in.
+
 The secret is encrypted with AES-256-GCM under the MFA key, with a random nonce, bound to the factor's ID and to the key's ID: a copy of the database alone does not give away the second factors. Losing the key makes the factors unusable: start the service without any MFA key, then delete them through the administration route. To replace the key, see "Rotating the MFA key".
 
 ## Recovery codes
 
 Recovery codes stand in for the second factor of a user who lost their device, without waiting for an administrator.
 
-1. `POST /recovery-codes` returns 10 codes such as `7k2mq-x9df4`, only once: the application shows them to the user, who keeps them somewhere safe. It needs a verified factor (422 `no_verified_factor` otherwise) and an `aal2` session, and replaces any previous codes.
+1. `POST /recovery-codes` returns 10 codes such as `7k2mq-x9df4`, only once: the application shows them to the user, who keeps them somewhere safe. It needs a verified factor (422 `no_verified_factor` otherwise), an `aal2` session and a fresh proof (see [Profile](../profile/)), and replaces any previous codes. Right after verifying the factor, the session holds that proof: no body is needed.
 2. After a sign-in with their password, a user without their device sends one of them to `POST /recovery-codes/verify`, in place of a challenge and a TOTP code. A correct code raises the session to `aal2` (`amr` method `recovery_code`) and returns a new session, with which the user deletes the lost factor and enrolls a new one. A code works once; a wrong or used code gives 400 `mfa_verification_failed` with reason `invalid_code`.
 3. `GET /recovery-codes` returns how many codes remain unused and when they were created (`null` without codes), so that the application can suggest new ones when few remain.
 
