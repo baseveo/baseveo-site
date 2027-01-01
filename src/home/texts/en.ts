@@ -110,7 +110,7 @@ export const en = {
     ] as Questions,
   },
   end: { title: 'Build your first table.', start: 'Start locally' },
-  footer: { docs: 'Documentation', faq: 'FAQ', top: 'Back to top ↑' },
+  footer: { docs: 'Documentation', faq: 'FAQ', top: 'Back to top ↑', home: 'Home', legal: 'Legal notice', privacy: 'Privacy' },
   notFound: {
     page: 'Page not found',
     title: 'This page does not exist.',

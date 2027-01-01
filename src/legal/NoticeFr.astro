@@ -1,0 +1,34 @@
+---
+import Legal from './Legal.astro';
+import Emails from './Emails.astro';
+import { host, publishers } from './publisher';
+import { links } from '../home/launch';
+---
+
+<Legal language="fr" page="legal" title="Mentions légales" description="Qui édite et héberge baseveo.com.">
+  <h2>Éditeurs</h2>
+  <p>
+    baseveo.com est édité par les personnes ci-dessous, qui en sont aussi les directeurs de la publication. Elles le font à titre non professionnel : Baseveo est un projet open source, pas une société, et rien n’est vendu sur ce site.
+  </p>
+  <ul>
+    {publishers.map(({ name, email }) => <li><strong>{name}</strong>, <a href={`mailto:${email}`}>{email}</a></li>)}
+  </ul>
+
+  <h2>Hébergeur</h2>
+  <p>
+    <a href={host.site}>{host.name}</a>, {host.address}, {host.registration}, <span class="phone">{host.phone}</span>.
+    Le serveur est à Gravelines, en France.
+  </p>
+
+  <h2>Contenu et licence</h2>
+  <p>
+    Le code source de Baseveo et de ce site est sur <a href={links.github}>GitHub</a>, sous <a
+      href={links.license}>licence Apache 2.0</a
+    >. Cette licence ne donne pas le droit d’utiliser le nom ou le logo Baseveo comme les vôtres. Les noms et logos
+    des autres produits appartiennent à leurs propriétaires.
+  </p>
+  <p>Pour signaler un contenu faux ou illégal, écrivez à <Emails or="ou" />.</p>
+
+  <h2>Données personnelles</h2>
+  <p>La <a href="/fr/privacy/">politique de confidentialité</a> explique ce que ce site fait des données personnelles.</p>
+</Legal>
