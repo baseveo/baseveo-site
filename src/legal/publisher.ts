@@ -14,7 +14,7 @@ export const host = {
   name: 'OVH SAS',
   address: '2 rue Kellermann, 59100 Roubaix, France',
   registration: 'RCS Lille Métropole 424 761 419',
-  phone: '+33 9 72 10 10 07',
+  email: 'abuse@ovh.net',
   site: 'https://www.ovhcloud.com/',
 } as const;
 

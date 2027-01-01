@@ -18,7 +18,7 @@ import { links } from '../home/launch';
 
   <h2>Host</h2>
   <p>
-    <a href={host.site}>{host.name}</a>, {host.address}, {host.registration}, <span class="phone">{host.phone}</span>.
+    <a href={host.site}>{host.name}</a>, {host.address}, {host.registration}, <a href={`mailto:${host.email}`}>{host.email}</a>.
     The server is in Gravelines, France.
   </p>
 
