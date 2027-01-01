@@ -171,7 +171,6 @@ nav i {
 .outline {
   border: 1px solid #bdcecf;
   background: #ffffffb8;
-  flex-direction: row-reverse;
 }
 h1,
 h2,
