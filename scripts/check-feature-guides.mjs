@@ -187,7 +187,7 @@ try {
   await renew(carol);
   assert.deepEqual(await titles(carol), ['eggs'], 'an administrator without a second factor reads everything');
   assert.equal(await call(carol, 'second-factor', 'needsCode'), false);
-  const enrolment = await call(carol, 'second-factor', 'startEnrolment');
+  const enrolment = await call(carol, 'second-factor', 'startEnrolment', password);
   assert.ok(enrolment.qrCode.startsWith('data:image/svg+xml'));
   const recoveryCodes = await call(carol, 'second-factor', 'finishEnrolment', enrolment.factorId, totp(enrolment.secret, step()));
   const everything = await titles(carol);

@@ -117,7 +117,7 @@ export const groups: { title: string; entries: Operation[] }[] = [
       },
       {
         route: 'POST /reauthenticate', slug: 'reauthenticate', title: 'Request a security code',
-        summary: 'Email a code for a sensitive profile change in this session.', topic: 'profile', sample: 'reauthenticate',
+        summary: 'Email a code for a sensitive change in this session, in place of the current password.', topic: 'profile', sample: 'reauthenticate',
         errors: ['email_disabled', 'anonymous_user', 'rate_limited'],
       },
     ],
@@ -127,9 +127,9 @@ export const groups: { title: string; entries: Operation[] }[] = [
     entries: [
       {
         route: 'POST /factors', slug: 'enroll-factor', title: 'Enroll a factor',
-        summary: 'Register an authenticator app. Display the QR code now, then verify the factor.',
-        topic: 'second-factor', sample: 'mfa.enroll', body: { factor_type: 'totp', friendly_name: 'Phone', issuer: 'My app' },
-        errors: ['factor_name_taken', 'too_many_factors', 'insufficient_aal', 'anonymous_user'],
+        summary: 'Register an authenticator app. It needs fresh proof of identity. Display the QR code now, then verify the factor.',
+        topic: 'second-factor', sample: 'mfa.enroll', body: { factor_type: 'totp', friendly_name: 'Phone', issuer: 'My app', current_password: '<password>' },
+        errors: ['reauthentication_needed', 'reauthentication_not_valid', 'factor_name_taken', 'too_many_factors', 'insufficient_aal', 'anonymous_user'],
       },
       {
         route: 'POST /factors/{id}/challenge', slug: 'challenge-factor', title: 'Create a challenge',
@@ -146,8 +146,8 @@ export const groups: { title: string; entries: Operation[] }[] = [
       },
       {
         route: 'POST /recovery-codes', slug: 'create-recovery-codes', title: 'Generate recovery codes',
-        summary: 'Replace existing recovery codes. Show the new codes to the user once.', topic: 'second-factor',
-        sample: 'mfa.generateRecoveryCodes', errors: ['no_verified_factor', 'insufficient_aal'],
+        summary: 'Replace existing recovery codes, with fresh proof of identity. Show the new codes to the user once.', topic: 'second-factor',
+        sample: 'mfa.generateRecoveryCodes', errors: ['reauthentication_needed', 'reauthentication_not_valid', 'no_verified_factor', 'insufficient_aal'],
       },
       {
         route: 'GET /recovery-codes', slug: 'recovery-status', title: 'Check remaining codes',
