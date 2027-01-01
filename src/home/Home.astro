@@ -2,6 +2,7 @@
 import '../theme.css';
 import './home.css';
 import Icon from './Icon.astro';
+import ThemeScript from './ThemeScript.astro';
 import logoDark from '../assets/logo-dark.svg';
 import logoLight from '../assets/logo-light.svg';
 import { links, repositoriesOpen, documentationOnline } from './launch';
@@ -27,18 +28,7 @@ const canonical = new URL('/', Astro.site).href;
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta name="theme-color" content="#FFFFFF" />
-    <script is:inline>
-      try {
-        const preference =
-          localStorage.getItem('starlight-theme') ??
-          (localStorage.getItem('baseveo-theme') === 'night' ? 'dark' : '');
-        if (preference === 'dark' || (!preference && matchMedia('(prefers-color-scheme: dark)').matches)) {
-          document.documentElement.dataset.night = '';
-        }
-      } catch {
-        /* Storage is optional. */
-      }
-    </script>
+    <ThemeScript />
   </head>
   <body id="top">
     <a class="skip" href="#main">
@@ -314,6 +304,8 @@ const canonical = new URL('/', Astro.site).href;
       <a href={documentationOnline ? links.docs : '#questions'}>Documentation</a>
       {repositoriesOpen && <a href={links.github}>GitHub</a>}
       <a href="#questions">FAQ</a>
+      <a href="/legal/">Legal notice</a>
+      <a href="/privacy/">Privacy</a>
       <a href="#top">Back to top ↑</a>
     </footer>
 

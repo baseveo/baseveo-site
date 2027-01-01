@@ -1,0 +1,65 @@
+---
+import Legal from '../legal/Legal.astro';
+import { contact, host, orMissing, publishers } from '../legal/publisher';
+---
+
+<Legal title="Privacy policy" description="What baseveo.com does with personal data: no cookies, no audience measurement.">
+  <p>
+    <strong>This site has no account, no form, no cookie, no advertising and no audience measurement.</strong> Its
+    pages, fonts and scripts all come from our own server.
+  </p>
+
+  <h2>Who is responsible</h2>
+  <p>
+    {publishers.map(({ name }) => orMissing(name)).join(' and ')}, who publish the site and decide together how
+    personal data is used. Their details are in the <a href="/legal/">legal notice</a>. Write to <a
+      href={`mailto:${contact}`}>{contact}</a
+    > for any question about your data.
+  </p>
+
+  <h2>When you visit the site</h2>
+  <p>
+    Your browser sends your IP address to our server, which needs it to answer. The web server does not record the
+    pages you visit. To protect the server, its system logs record the IP address of blocked connections and of
+    attempts to sign in to its administration. They are deleted after 30 days at most.
+  </p>
+  <p>
+    We do this to run the site and keep it secure, which is our legitimate interest. {host.name} hosts the server,
+    in France, and handles this data for us.
+  </p>
+
+  <h2>What stays in your browser</h2>
+  <p>
+    Your browser remembers the choices you make on this site: the light or dark theme, the tab you picked in a code
+    example and the state of the documentation menu. This is never sent to us. You can delete it in the settings of
+    your browser.
+  </p>
+
+  <h2>When you write to us</h2>
+  <p>
+    We use your email address and your message to answer you, which is our legitimate interest. Only the two
+    publishers read them, along with the companies that carry and host our email. We delete them at most one year
+    after the last message.
+  </p>
+
+  <h2>Other sites</h2>
+  <p>
+    Links lead to other sites, such as GitHub, which have their own privacy policies. The installation script, if
+    you run it, downloads the CLI from GitHub, which then receives your IP address.
+  </p>
+
+  <h2>Your rights</h2>
+  <p>
+    You can ask for a copy of your data, have it corrected or deleted, limit its use, or object to its use. Write to <a
+      href={`mailto:${contact}`}>{contact}</a
+    >: we answer within one month. You can also complain to the French data protection authority, the <a
+      href="https://www.cnil.fr/fr/plaintes">CNIL</a
+    >.
+  </p>
+
+  <h2>Software you host yourself</h2>
+  <p>
+    This policy covers baseveo.com only. If an application runs on its own Baseveo server, whoever runs that server
+    is responsible for its data.
+  </p>
+</Legal>

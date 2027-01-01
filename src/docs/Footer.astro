@@ -1,0 +1,26 @@
+---
+import StarlightFooter from '@astrojs/starlight/components/Footer.astro';
+---
+
+<StarlightFooter />
+<nav aria-label="Legal">
+  <a href="/legal/">Legal notice</a>
+  <a href="/privacy/">Privacy</a>
+</nav>
+
+<style>
+  nav {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 2rem;
+    font-size: 0.85rem;
+  }
+
+  a {
+    color: var(--ink-muted);
+  }
+
+  a:hover {
+    color: var(--green-text);
+  }
+</style>

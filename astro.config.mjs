@@ -38,6 +38,7 @@ export default defineConfig({
         Sidebar: './src/docs/reference/Sidebar.astro',
         MarkdownContent: './src/docs/reference/Content.astro',
         PageTitle: './src/docs/reference/Title.astro',
+        Footer: './src/docs/Footer.astro',
       },
       routeMiddleware: './src/docs/route-middleware.ts',
       customCss: ['./src/docs/theme.css', './src/docs/links.css'],
