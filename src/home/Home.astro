@@ -8,7 +8,6 @@ import { homes, storageKey, texts, withLanguage, type Language } from './languag
 import { links, repositoriesOpen, documentationOnline } from './launch';
 import SdkTabs from './SdkTabs.astro';
 import Cloud from './Cloud.astro';
-import Playground from './Playground.astro';
 
 interface Props {
   language: Language;
@@ -70,7 +69,6 @@ const redirect = withLanguage(`if (language === 'fr' && document.referrer.split(
           <img class="day-logo" src={logoLight.src} alt="Baseveo" width="138" height="40" />
         </a>
         <nav id="nav" aria-label={t.nav.label}>
-          <a href="#studio">{t.nav.playground}</a>
           <a href="#hosting">
             {t.nav.cloud} <i></i>
           </a>
@@ -86,7 +84,7 @@ const redirect = withLanguage(`if (language === 'fr' && document.referrer.split(
             <Icon name="github" /> GitHub
           </a>
         )}
-        <a class="btn navbtn" href={documentationOnline ? links.gettingStarted : '#studio'}>
+        <a class="btn navbtn" href={documentationOnline ? links.gettingStarted : '#questions'}>
           {t.nav.start}
           <Icon name="arrow-right" />
         </a>
@@ -123,9 +121,9 @@ const redirect = withLanguage(`if (language === 'fr' && document.referrer.split(
                 {t.hero.cloud}
                 <Icon name="arrow-right" />
               </a>
-              <a class="btn outline" href="#studio">
-                <Icon name="play" />
-                {t.hero.demo}
+              <a class="btn outline" href={documentationOnline ? links.gettingStarted : '#questions'}>
+                <Icon name="terminal" />
+                {t.hero.start}
               </a>
             </div>
             <div class="origin">
@@ -162,7 +160,6 @@ const redirect = withLanguage(`if (language === 'fr' && document.referrer.split(
           </div>
         </aside>
       )}
-      <Playground t={t} />
       <div class="night">
         <section class="wrap split block" id="sdk">
           <div>
@@ -278,7 +275,7 @@ const redirect = withLanguage(`if (language === 'fr' && document.referrer.split(
       </section>
       <div class="end" id="local">
         <h2>{t.end.title}</h2>
-        <a class="btn primary" href={documentationOnline ? links.gettingStarted : '#studio'}>
+        <a class="btn primary" href={documentationOnline ? links.gettingStarted : '#questions'}>
           {t.end.start}
           <Icon name="arrow-right" />
         </a>

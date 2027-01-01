@@ -21,7 +21,7 @@ const { t } = Astro.props;
     ))}
   </div>
   {sdkSamples.map(({ id, code, href }, i) => (
-    <div class="snippet" id={'example-' + i} hidden={i !== 0} data-query={i === 0 ? '' : undefined}>
+    <div class="snippet" id={'example-' + i} hidden={i !== 0}>
       <div class="bar">
         {id === 'ssr' ? t.sdk.terminal : 'app.ts'}
         <button aria-label={t.sdk.copy}>
@@ -30,7 +30,6 @@ const { t } = Astro.props;
         <span role="status"></span>
       </div>
       <pre><code set:html={highlight(code)} /></pre>
-      {i === 0 && <div class="result" aria-live="polite" data-text={t.playground.returned}></div>}
       <a href={documentationOnline ? href : '#product'}>
         {t.sdk.links[id]} <Icon name="arrow-up-right" />
       </a>
